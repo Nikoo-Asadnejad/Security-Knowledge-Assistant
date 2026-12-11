@@ -4,6 +4,7 @@ import argparse
 import json
 import logging
 from importlib.metadata import version
+from pathlib import Path
 
 from security_rag.bootstrap import (
     chunk_documents,
@@ -29,13 +30,54 @@ def main() -> None:
         "ingest", help="Persist parents and embed/index children (API must be stopped)"
     )
     commands.add_parser("stats", help="Print persisted ingestion state and collection counts")
+    evaluation = commands.add_parser(
+        "evaluate", help="Evaluate fixed retrieval variants and answers"
+    )
+    evaluation.add_argument("--dataset", type=Path, default=Path("evaluation/questions.json"))
+    evaluation.add_argument("--output", type=Path, default=Path("evaluation/results/report.json"))
+    evaluation.add_argument("--answers", action="store_true", help="Also run local Ollama answers")
+    evaluation.add_argument(
+        "--validate-only", action="store_true", help="Validate source labels only"
+    )
+    reranker_case = commands.add_parser(
+        "evaluate-reranker", help="Score the isolated API-key rotation example"
+    )
+    reranker_case.add_argument(
+        "--dataset", type=Path, default=Path("evaluation/api-key-rotation.json")
+    )
+    reranker_case.add_argument(
+        "--output", type=Path, default=Path("evaluation/results/api-key-rotation.json")
+    )
     args = parser.parse_args()
     if args.command is None:
         parser.print_help()
         return
     try:
         settings = Settings()
-        if args.command in {"migrate", "ingest", "stats"}:
+        if args.command == "evaluate-reranker":
+            from security_rag.evaluation.reranker_case import run_case
+
+            report = run_case(settings, args.dataset, args.output)
+            print(json.dumps(report, indent=2))
+            if any("error_type" in row for row in report["runs"]):
+                parser.exit(1, "Reranker evaluation recorded errors; inspect the report.\n")
+        elif args.command == "evaluate":
+            from security_rag.evaluation.dataset import load_dataset
+
+            if args.validate_only:
+                dataset = load_dataset(args.dataset, settings.data_dir)
+                print(json.dumps({"valid": True, "questions": len(dataset.questions)}))
+                return
+            from security_rag.evaluation.runtime import run_evaluation
+
+            report = run_evaluation(settings, args.dataset, args.output, answers=args.answers)
+            print(json.dumps({"output": str(args.output), "summary": report["summary"]}, indent=2))
+            if any(
+                "retrieval_error_type" in row or "error_type" in row.get("ask", {})
+                for row in report["rows"]
+            ):
+                parser.exit(1, "Evaluation recorded errors; inspect the report.\n")
+        elif args.command in {"migrate", "ingest", "stats"}:
             logging.basicConfig(level=logging.INFO, format="%(message)s")
             logging.getLogger("httpx").setLevel(logging.WARNING)
             if args.command == "ingest":

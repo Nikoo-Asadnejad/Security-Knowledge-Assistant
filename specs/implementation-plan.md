@@ -727,6 +727,19 @@ Hybrid orchestration remains Phase 5.
 
 ### Phase 7 — Evaluation and documentation
 
+**Status: implemented and evaluated on 2026-12-11; quality limitations remain.**
+
+The fixed corpus benchmark and isolated API-key check, including exact inputs,
+metrics, source hashes and review methodology, are documented in
+[the evaluation guide](../evaluation/README.md). Baseline Recall@3 / MRR@3 was
+0.7500 / 0.6563 for dense, 0.6875 / 0.6146 for BM25, 0.7500 / 0.7083 for hybrid,
+and 0.6250 / 0.5625 after reranking. A repeat hybrid run measured 0.6875 / 0.6875
+because of a tied Top-3 boundary. Retrieval metrics cover 16 answerable questions;
+four additional questions test abstention. Generation failed on eight requests;
+four of eight returned substantive answers passed source-based assistant review.
+All four unsupported questions abstained. Evaluation completion is not an
+answer-quality release gate or evidence that reranking improves this corpus.
+
 - Create a 20-question evaluation dataset.
 - Implement retrieval metrics.
 - Measure retrieval and ingestion timings.
@@ -735,6 +748,43 @@ Hybrid orchestration remains Phase 5.
 - Document architecture, installation, endpoints, and limitations.
 
 **Acceptance:** The system can be evaluated reproducibly and run locally following the README.
+
+### Phase 7.1 — Reranker enhancements (planned)
+
+**Status: planned; the current production reranker and ranking policy remain in place.**
+
+The baseline motivates this focused follow-up before document lifecycle work.
+No chunk-size, overlap, Top-K sweep, new collection, or agent framework is needed.
+
+- Review regressions q04, q06, q10 and q16 and distinguish incomplete section labels
+  from actual loss of answer-supporting evidence. Version reviewed labels, preserve
+  the original baseline and prepare additional held-out questions before tuning.
+- Introduce a dedicated reranker input experiment: raw child body versus document
+  title + heading path + body. Reuse persisted children without reindexing; validate
+  complete query/passage pairs against each model's token budget.
+- Compare MiniLM L-6 and L-12 on the same frozen candidate pools; then benchmark BGE
+  reranker base if required. The isolated API-key example alone cannot select a model.
+- Keep dense/BM25 prefetch limits, fused pool size 20, final Top-3, corpus hashes and
+  candidate IDs fixed for model/input comparisons. Record model artifacts or revision
+  identities where available, library versions, input format and tie behavior.
+- If necessary, evaluate hybrid/cross-encoder rank fusion offline as an alternative
+  to replacing hybrid order. Do not combine uncalibrated raw scores. This is a
+  planned evaluation alternative; the Section 7 production ranking policy stays
+  unchanged until measured evidence justifies a separately implemented change.
+- Measure Recall@3, MRR@3, exact-code preservation, per-question wins/losses, CPU
+  latency and memory use, and downstream context sufficiency and answer support.
+  Report model/output failures separately from relevance misses.
+- Reserve domain fine-tuning for a later decision supported by a larger labeled
+  dataset with separate training/development/test splits and both hard and easy
+  negatives. Do not train or select on the existing benchmark alone.
+
+**Acceptance:** Publish configurations, reviewed label versions, held-out results,
+and comparisons with hybrid-only retrieval, including unsuccessful experiments.
+Select on development data and confirm a useful relevance gain on held-out data
+without unacceptable exact-code or answer-support regressions or local CPU cost.
+If no configuration improves on hybrid-only retrieval, record that finding and
+recommend the simpler ranking policy rather than claim success. Any resulting
+production-default change requires its own implementation, tests and documentation.
 
 ### Phase 8 — Document updates and lifecycle (design discussion required)
 

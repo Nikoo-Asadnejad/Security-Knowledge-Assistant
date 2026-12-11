@@ -1,0 +1,36 @@
+{
+  "id": "api-key-rotation-without-downtime",
+  "version": "1.0",
+  "provenance": "Synthetic reconstruction of the user-supplied article example and comment. Full original passages were not supplied; reported numeric scores are unverified and are not expected outputs.",
+  "queries": [
+    "How can I rotate an API key without interrupting running services?",
+    "rotate an API key without interrupting running services"
+  ],
+  "passages": [
+    {
+      "id": "definition",
+      "text": "An API key is a unique identifier used to authenticate requests to an API.",
+      "answers_question": false
+    },
+    {
+      "id": "recommendation",
+      "text": "Rotate API keys regularly to reduce the risk of unauthorized access if a key is compromised.",
+      "answers_question": false
+    },
+    {
+      "id": "procedure",
+      "text": "Create a new API key while keeping the old key active. Update running services to use the new key. Verify that every service authenticates successfully with the new key, then revoke the old key.",
+      "answers_question": true
+    },
+    {
+      "id": "immediate-revocation-decoy",
+      "text": "revoke the key, it stops working immediately",
+      "answers_question": false
+    }
+  ],
+  "expected_best_id": "procedure",
+  "models": [
+    "Xenova/ms-marco-MiniLM-L-6-v2",
+    "Xenova/ms-marco-MiniLM-L-12-v2"
+  ]
+}

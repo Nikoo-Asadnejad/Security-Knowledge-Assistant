@@ -16,7 +16,10 @@ to Phase 8; its flow will be discussed before implementation.
 Phase 6 adds `/ask`, bounded parent context, and source citations using a replaceable
 generation adapter. Automated tests use mocked generation endpoints. Local generation
 and citation validation were also smoke-tested with `qwen2.5:3b` in Docker using an
-isolated retrieval fixture. Full-corpus evaluation (Phase 7) is planned.
+isolated retrieval fixture. Phase 7 now includes a completed 20-question corpus
+benchmark and an isolated API-key reranker check. The benchmark exposed generation
+failures and reranking regressions; see [Evaluation results](#evaluation-results).
+Reranker enhancements are planned as Phase 7.1 and have not changed production ranking.
 
 The implementation plan is in [specs/implementation-plan.md](specs/implementation-plan.md).
 
@@ -338,7 +341,8 @@ missing, mismatched, or does not fit; remaining context is omitted in retrieval
 order. Empty context and model abstention return an explicit insufficient-evidence
 response. Unknown citation labels, invented links, incomplete output, or generation
 dependency failures return a sanitized 503. Citation checks establish provenance;
-semantic support and answer correctness still require Phase 7 evaluation.
+semantic support and answer correctness require separate evaluation; the Phase 7
+baseline found semantic failures despite valid citation labels.
 
 The `Ask` use case depends only on the `AnswerGenerator` interface's
 `estimate_input_tokens` and `generate` methods. LangChain's prompt, chat model, and
@@ -355,10 +359,10 @@ returns `ChatOllama`, which calls the native Ollama API; the generation pipeline
 has no dependency on a concrete model class. Another LangChain chat integration can
 be supplied through the factory without changing the prompt/output pipeline.
 
-Phase 7 will compare dense-only, BM25-only, fused, and reranked results on the same
-labeled questions, including code/keyword cases and semantic paraphrases. It will
-measure candidate recall, final Recall@3/MRR@3, exact-code hit rate, context quality,
-and stage timings. Synthetic error codes belong in isolated tests; retrieval cannot
+Phase 7 compares dense-only, BM25-only, fused, and reranked results on the same
+labeled questions, including code/keyword cases and semantic paraphrases. Reports
+measure candidate recall, final Recall@3/MRR@3, exact-code hit rate, reviewed context
+quality, and stage timings. Synthetic error codes belong in isolated tests; retrieval cannot
 supply error-code documentation absent from the OWASP corpus. The full defaults,
 initial-ingestion acceptance criteria, and failure behavior are in the implementation plan.
 
@@ -510,8 +514,93 @@ adapted OWASP material.
 - [x] Phase 4: Dense and BM25 sparse vectors written together during initial ingestion.
 - [x] Phase 5: Dense + BM25 hybrid retrieval, RRF, reranking, and Top-3 search API.
 - [x] Phase 6: Grounded answers and source citations (live Ollama generation and citation smoke test passed with fixture retrieval).
-- [ ] Phase 7: Evaluation dataset, metrics, tests, and documentation.
+- [x] Phase 7: Evaluation dataset, metrics, tests, and documentation (measured limitations are recorded in the evaluation guide).
+- [ ] Phase 7.1: Reranker enhancements with reviewed labels, input-format and model comparisons, and held-out validation.
 - [ ] Phase 8: Document updates for PostgreSQL parents and Qdrant children; design discussion first.
 
 Implementation will follow the plan's package structure as each capability is
 added. OWASP content must retain its attribution and comply with its source license.
+
+## Evaluation
+
+The fixed [20-question dataset and evaluation guide](evaluation/README.md) compare
+dense-only, BM25-only, hybrid RRF, and hybrid with reranking on the same corpus.
+
+```sh
+uv run security-rag evaluate --validate-only
+uv run security-rag evaluate --answers --output evaluation/results/full.json
+```
+
+Reports include section-level candidate recall, Recall@3, MRR@3, exact-code hits,
+stage timings, and answer/abstention results. Correctness and semantic citation
+support use explicit review fields; citation-label validity alone is insufficient.
+
+The isolated API-key rotation example can also be checked without any database or LLM:
+
+```sh
+uv run security-rag evaluate-reranker
+```
+
+It compares FastEmbed MiniLM L-6 and L-12 on the same fixed passages, including the
+immediate-revocation decoy. Exact texts and measured results are in the evaluation guide.
+
+## Evaluation results
+
+The 2026-12-11 baseline used 20 labeled questions against 168 indexed children.
+Retrieval relevance averages cover 16 answerable questions; exact-code hit rates
+cover five code questions. The four unsupported cases are evaluated for abstention.
+
+| Variant | Candidate Recall@20 | Recall@3 | MRR@3 | Exact-code hit@3 |
+| --- | ---: | ---: | ---: | ---: |
+| Dense | 93.75% | 75% | 0.6563 | 60% |
+| BM25 | 81.25% | 68.75% | 0.6146 | 60% |
+| Hybrid RRF | 93.75% | 75% | 0.7083 | 80% |
+| Hybrid + reranking | 93.75% | 62.5% | 0.5625 | 60% |
+
+Reranking lowered relevance on this small dataset and averaged 812 ms for the
+reranker stage. A repeat after unchanged ingestion produced hybrid Recall@3 of
+68.75% because tied RRF scores changed the third result for one question; the
+reranked metrics stayed the same. Production still uses the configured reranker.
+These measurements support investigating improvements, not a general claim that
+reranking is ineffective.
+
+The production Ask use case completed 12 of 20 requests, with eight generation
+failures. All four unsupported questions triggered abstention. Of eight substantive
+answers, four passed source-based assistant review for correctness and citation
+support. That review is not independent human adjudication, and the evaluation
+calls the use case rather than measuring HTTP transport. The unchanged ingestion
+run completed all ten documents; stage totals were 12.213 s dense encoding,
+0.037 s sparse encoding, 0.159 s parent persistence, and 0.555 s indexing.
+
+In the isolated API-key check, both MiniLM L-6 and L-12 ranked the generic rotation
+recommendation first, the create/update/verify/revoke procedure second, the
+definition third, and immediate-revocation decoy last for both query variants.
+The passages are synthetic reconstructions, so these results do not reproduce the
+commenter's exact scores or ordering. Full scores, denominators, timing caveats,
+review notes, and reproducible commands are in the [evaluation guide](evaluation/README.md).
+
+## Enhancing the reranker
+
+Phase 7.1 is planned; no model, input-format, rank-fusion, or production-default
+change has been implemented as part of documenting it.
+
+1. Review the failed questions and accept other genuinely supporting sections in a
+   new label version. Preserve the existing baseline and add separate held-out
+   questions before selecting changes.
+2. Compare raw child text with document title + section heading + body as dedicated
+   reranker inputs. Keep the same corpus, candidate pools, and Top-3 limit; validate
+   full query/passage token budgets without silent truncation.
+3. Compare the current MiniLM L-6 with L-12 across the corpus benchmark, then evaluate
+   BGE reranker base if needed. Measure relevance, exact-code losses, CPU latency,
+   memory use, and downstream answer support; a larger model is not assumed better.
+4. If full replacement of hybrid order still loses useful evidence, evaluate combining
+   the hybrid and cross-encoder ranks offline. Do not add their uncalibrated raw scores.
+5. Consider domain fine-tuning only after collecting a larger, separately split
+   dataset with both hard negatives (topically related but insufficient passages)
+   and easier negatives. The current 20 questions are not sufficient justification.
+
+Change one factor at a time and select configurations on development questions.
+Promote a change only after a held-out comparison shows better relevance without
+unacceptable exact-code losses, answer-support regressions, or CPU cost. Keep
+hybrid-only retrieval as the comparator. Document unsuccessful experiments too.
+See [Phase 7.1](specs/implementation-plan.md#phase-71--reranker-enhancements-planned).

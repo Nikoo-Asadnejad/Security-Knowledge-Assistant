@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from math import isfinite
+from typing import Literal
 
 from qdrant_client import QdrantClient, models
 
@@ -208,6 +209,7 @@ class QdrantSearchIndex:
         filters: SearchFilters,
         *,
         limit: int,
+        mode: Literal["hybrid", "dense", "bm25"] = "hybrid",
     ) -> list[Candidate]:
         clauses = [self.ready]
         if filters.document_id is not None:
@@ -215,7 +217,18 @@ class QdrantSearchIndex:
         if filters.identifier is not None:
             clauses.append(_match("identifiers", filters.identifier))
         match = models.Filter(must=clauses)
-        if sparse is None:
+        if mode == "bm25":
+            if sparse is None or not sparse.indices:
+                return []
+            response = self.client.query_points(
+                self.collection,
+                query=qdrant_sparse_vector(sparse),
+                using="bm25",
+                query_filter=match,
+                limit=limit,
+                with_payload=True,
+            )
+        elif mode == "dense" or sparse is None:
             response = self.client.query_points(
                 self.collection, query=dense, query_filter=match, limit=limit, with_payload=True
             )

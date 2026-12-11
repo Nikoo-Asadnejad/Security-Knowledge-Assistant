@@ -18,6 +18,8 @@ from security_rag.infrastructure.download import DownloadError, DownloadReport
         ["migrate", "--help"],
         ["ingest", "--help"],
         ["stats", "--help"],
+        ["evaluate", "--help"],
+        ["evaluate-reranker", "--help"],
     ],
 )
 def test_help_needs_no_settings_or_network(settings, monkeypatch, capsys, arguments):
