@@ -61,8 +61,14 @@ def test_hit_rate_at_3(case, score_case):
     assert score_case(case)["hit_rate_at_3"] == case["expected"]
 
 
-def test_hit_rate_summary_uses_successful_labeled_questions(score_case):
-    cases = json.loads((FIXTURES / "hit_rate_at_3.json").read_text())
+@pytest.mark.parametrize("case", metric_cases("mrr_at_3"))
+def test_reciprocal_rank_at_3(case, score_case):
+    assert score_case(case)["mrr_at_3"] == case["expected"]
+
+
+@pytest.mark.parametrize(("metric", "expected"), [("hit_rate_at_3", 0.5), ("mrr_at_3", 11 / 24)])
+def test_summary_uses_successful_labeled_questions(score_case, metric, expected):
+    cases = json.loads((FIXTURES / f"{metric}.json").read_text())
     runs = [
         {"retrieval": {"dense": {"metrics": score_case(case), "stage_ms": 0, "pipeline_ms": 0}}}
         for case in cases
@@ -72,4 +78,4 @@ def test_hit_rate_summary_uses_successful_labeled_questions(score_case):
     assert summary["questions"] == 5
     assert summary["scored_questions"] == 4
     assert summary["errors"] == 1
-    assert summary["hit_rate_at_3"] == 0.5
+    assert summary[metric] == pytest.approx(expected)

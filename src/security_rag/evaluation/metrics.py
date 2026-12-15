@@ -30,7 +30,9 @@ def retrieval_metrics(
         found.update(sections)
     candidate_sections = set().union(*(matching_sections(hit) for hit in candidates))
     count = len(question.evidence)
-    first = next((rank for rank, sections in enumerate(ranked_sections, 1) if sections), None)
+    reciprocal_rank = next(
+        (1 / rank for rank, sections in enumerate(ranked_sections, 1) if sections), 0.0
+    )
     return {
         "candidate_recall": len(candidate_sections) / count if count else None,
         "recall_at_3": len(found) / count if count else None,
@@ -38,7 +40,7 @@ def retrieval_metrics(
         if count
         else None,
         "hit_rate_at_3": float(bool(found)) if count else None,
-        "mrr_at_3": (1 / first if first else 0.0) if count else None,
+        "mrr_at_3": reciprocal_rank if count else None,
         "exact_code_hit_at_3": float(
             any(
                 sections and question.exact_code in identifiers(lexical_text(hit.child))

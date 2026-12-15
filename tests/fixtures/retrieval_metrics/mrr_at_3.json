@@ -1,0 +1,32 @@
+[
+  {
+    "id": "first-of-two-relevant-results-at-rank-one",
+    "evidence": ["Controls", "Validation"],
+    "ranked": ["Controls", "Overview", "Validation"],
+    "expected": 1.0
+  },
+  {
+    "id": "first-relevant-result-at-rank-two",
+    "evidence": ["Controls", "Validation"],
+    "ranked": ["Overview", "Controls", "Examples"],
+    "expected": 0.5
+  },
+  {
+    "id": "first-relevant-result-at-rank-three",
+    "evidence": ["Controls"],
+    "ranked": ["Overview", "Examples", "Controls"],
+    "expected": 0.3333333333333333
+  },
+  {
+    "id": "first-relevant-result-outside-the-cutoff",
+    "evidence": ["Controls"],
+    "ranked": ["Overview", "Validation", "Examples", "Controls"],
+    "expected": 0.0
+  },
+  {
+    "id": "unsupported-question",
+    "evidence": [],
+    "ranked": ["Controls"],
+    "expected": null
+  }
+]
