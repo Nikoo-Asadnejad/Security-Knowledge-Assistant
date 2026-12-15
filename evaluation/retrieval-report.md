@@ -4,7 +4,10 @@ Both runs used the existing 168-child PostgreSQL and Qdrant corpus, the BGE
 `BAAI/bge-small-en-v1.5` encoder, and the `Xenova/ms-marco-MiniLM-L-6-v2`
 reranker. Each variant completed all 20 questions with zero retrieval errors.
 Top-3 scores average the 16 answerable questions. Exact-code hits average five
-questions. These runs measured retrieval only. [Scoring rules](README.md#retrieval-metrics-and-timings)
+questions. These runs measured retrieval only. The repository includes the exact
+version 2.0 run with all per-question results and candidate IDs.
+[Scoring rules](README.md#retrieval-metrics-and-timings) ·
+[Archived v2.0 JSON](reports/retrieval-v2-2026-12-15.json)
 
 ## Graded judgments · Version 2.0
 
