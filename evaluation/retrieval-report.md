@@ -79,13 +79,46 @@ about deterministic authorization, while the two judged LLM08 passages were
 below the cutoff. For `q11`, the direct hard-spending-cap section was absent
 from the candidate pool. The benchmark keeps the original judgments for comparison.
 
-## Planned comparisons
+## Frozen-pool experiment
 
-The experiment will hold the candidate order and judgments fixed while varying
-MiniLM size, passage formatting, and whether the model replaces or is combined
-with the hybrid rank. A configuration must improve nDCG@3 and preserve the other
-Top-3 metrics and every exact-code hit to warrant held-out testing.
-[Experiment plan](../specs/reranker-experiment-plan.md)
+Each configuration scored the exact same candidate IDs and judgments as the
+archived v2.0 hybrid run. The two inputs were the raw child body and the current
+context format with the document title, heading path, and body. Both rank-fusion
+variants used the context format. All seven configurations completed 20 queries
+with zero errors, and the L-6 context control reproduced all 20 archived Top-3
+lists. The timing column is mean CPU scoring time after the first question.
+Rank fusion reused the corresponding cross-encoder scores.
+[Experiment plan](../specs/reranker-experiment-plan.md) ·
+[Archived experiment JSON](reports/reranker-benchmark-2026-12-15.json)
+
+| Configuration | Recall@3 | Precision@3 | Hit Rate@3 | MRR@3 | nDCG@3 | Exact-code hits | Scoring |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hybrid RRF | 0.7240 | 0.3125 | 0.8750 | 0.7604 | 0.6966 | 5/5 | — |
+| MiniLM L-6, context | 0.6563 | 0.2917 | 0.7500 | 0.6563 | 0.6029 | 4/5 | 853 ms |
+| MiniLM L-6, body | 0.7188 | 0.3125 | 0.8125 | 0.6771 | 0.6341 | 4/5 | 843 ms |
+| MiniLM L-12, context | 0.6563 | 0.2917 | 0.7500 | 0.6563 | 0.6029 | 4/5 | 1,747 ms |
+| MiniLM L-12, body | 0.6563 | 0.2917 | 0.7500 | 0.7188 | 0.6323 | 4/5 | 1,690 ms |
+| Hybrid RRF + L-6 context rank | 0.6406 | 0.2708 | 0.7500 | 0.7083 | 0.6208 | 4/5 | 853 ms |
+| Hybrid RRF + L-12 context rank | 0.6406 | 0.2708 | 0.7500 | 0.7083 | 0.6208 | 4/5 | 1,747 ms |
+
+- **Body-only L-6 improved the existing reranker.** Its nDCG@3 rose by 0.0313,
+  and it recovered the best ranking for `q06`. Against hybrid RRF it improved
+  four queries, tied eight, and worsened four on nDCG@3. The aggregate was still
+  0.0625 below hybrid RRF.
+- **L-12 with context produced identical relevance metrics to L-6 with context.**
+  Its Top-3 IDs or order differed on 11 of 20 queries, and its mean scoring time
+  was about twice as long.
+- **Rank fusion recovered some losses.** Both fusions restored `q06` to an
+  nDCG@3 of 1.0000 and raised `q16` to 0.9639. Both still missed the labeled
+  evidence for `q02` and `q10`.
+
+Every reranker configuration lost the `q10` exact-code hit. None met the
+predeclared criteria for held-out testing. The measured result favors hybrid
+RRF on this development set.
+
+The run used FastEmbed 0.9.0, ONNX Runtime 1.31.0, and tokenizers 0.23.3.
+The cached MiniLM snapshots were `a09144355adeed5f58c8ed011d209bf8ee5a1fec` (L-6)
+and `42a4a787e30451cf9dbd09080c2a5b8dde332c1e` (L-12).
 
 ## Reproduce the reports
 

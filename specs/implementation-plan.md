@@ -754,9 +754,14 @@ Top-3 metrics. [Retrieval metrics plan](retrieval-metrics-plan.md) ·
 
 **Acceptance:** The system can be evaluated reproducibly and run locally following the README.
 
-### Phase 7.1 — Reranker enhancements (planned)
+### Phase 7.1 — Reranker enhancements
 
-**Status: planned; the current production reranker and ranking policy remain in place.**
+**Status: frozen-pool development comparisons measured.**
+
+The first experiment compared MiniLM L-6 and L-12, two input formats, and
+reciprocal-rank fusion. It used the original relevance judgments and archived
+hybrid order. [Experiment plan](reranker-experiment-plan.md) ·
+[Measured results](../evaluation/retrieval-report.md)
 
 The baseline motivates this focused follow-up before document lifecycle work.
 No chunk-size, overlap, Top-K sweep, new collection, or agent framework is needed.
@@ -764,7 +769,7 @@ No chunk-size, overlap, Top-K sweep, new collection, or agent framework is neede
 - Review regressions q04, q06, q10 and q16 and distinguish incomplete section labels
   from actual loss of answer-supporting evidence. Version reviewed labels, preserve
   the original baseline and prepare additional held-out questions before tuning.
-- Introduce a dedicated reranker input experiment: raw child body versus document
+- Compare reranker inputs using raw child body versus document
   title + heading path + body. Reuse persisted children without reindexing; validate
   complete query/passage pairs against each model's token budget.
 - Compare MiniLM L-6 and L-12 on the same frozen candidate pools; then benchmark BGE
@@ -772,10 +777,8 @@ No chunk-size, overlap, Top-K sweep, new collection, or agent framework is neede
 - Keep dense/BM25 prefetch limits, fused pool size 20, final Top-3, corpus hashes and
   candidate IDs fixed for model/input comparisons. Record model artifacts or revision
   identities where available, library versions, input format and tie behavior.
-- If necessary, evaluate hybrid/cross-encoder rank fusion offline as an alternative
-  to replacing hybrid order. Do not combine uncalibrated raw scores. This is a
-  planned evaluation alternative; the Section 7 production ranking policy stays
-  unchanged until measured evidence justifies a separately implemented change.
+- Evaluate hybrid/cross-encoder rank fusion offline with reciprocal ranks. Any
+  production ranking change requires measured evidence from held-out questions.
 - Measure Recall@3, MRR@3, exact-code preservation, per-question wins/losses, CPU
   latency and memory use, and downstream context sufficiency and answer support.
   Report model/output failures separately from relevance misses.

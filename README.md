@@ -19,7 +19,8 @@ and citation validation were also smoke-tested with `qwen2.5:3b` in Docker using
 isolated retrieval fixture. Phase 7 now includes a completed 20-question corpus
 benchmark and an isolated API-key reranker check. The benchmark exposed generation
 failures and reranking regressions; see [Evaluation results](#evaluation-results).
-Reranker enhancements are planned as Phase 7.1 and have not changed production ranking.
+Phase 7.1 includes an offline comparison of reranker models, inputs, and rank
+fusion on frozen candidate pools. [Reranker evaluation](evaluation/retrieval-report.md)
 
 The implementation plan is in [specs/implementation-plan.md](specs/implementation-plan.md).
 
@@ -585,26 +586,13 @@ review notes, and reproducible commands are in the [evaluation guide](evaluation
 
 ## Enhancing the reranker
 
-Phase 7.1 is planned; no model, input-format, rank-fusion, or production-default
-change has been implemented as part of documenting it.
+The offline experiment compares MiniLM L-6 and L-12 with raw child body versus
+title, heading path, and body. It also tests reciprocal-rank fusion with hybrid
+order. All configurations use the archived pools and the same Top-3 judgments.
+[Experiment plan](specs/reranker-experiment-plan.md) ·
+[Diagnosis and results](evaluation/retrieval-report.md)
 
-1. Review the failed questions and accept other genuinely supporting sections in a
-   new label version. Preserve the existing baseline and add separate held-out
-   questions before selecting changes.
-2. Compare raw child text with document title + section heading + body as dedicated
-   reranker inputs. Keep the same corpus, candidate pools, and Top-3 limit; validate
-   full query/passage token budgets without silent truncation.
-3. Compare the current MiniLM L-6 with L-12 across the corpus benchmark, then evaluate
-   BGE reranker base if needed. Measure relevance, exact-code losses, CPU latency,
-   memory use, and downstream answer support; a larger model is not assumed better.
-4. If full replacement of hybrid order still loses useful evidence, evaluate combining
-   the hybrid and cross-encoder ranks offline. Do not add their uncalibrated raw scores.
-5. Consider domain fine-tuning only after collecting a larger, separately split
-   dataset with both hard negatives (topically related but insufficient passages)
-   and easier negatives. The current 20 questions are not sufficient justification.
-
-Change one factor at a time and select configurations on development questions.
-Promote a change only after a held-out comparison shows better relevance without
-unacceptable exact-code losses, answer-support regressions, or CPU cost. Keep
-hybrid-only retrieval as the comparator. Document unsuccessful experiments too.
-See [Phase 7.1](specs/implementation-plan.md#phase-71--reranker-enhancements-planned).
+A production change requires a held-out comparison with hybrid RRF, covering
+exact-code preservation, answer support, and CPU cost. The next evaluation can
+review missing relevance labels and add separately judged held-out questions.
+[Phase 7.1](specs/implementation-plan.md#phase-71--reranker-enhancements)

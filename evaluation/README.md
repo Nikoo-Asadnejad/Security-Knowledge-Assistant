@@ -109,6 +109,20 @@ separately. Setup time is separate; the first question includes lazy model loadi
 Later questions benefit from warmed models and caches. No p95/throughput or stable
 performance claim follows from a single 20-question run.
 
+## Reranker comparisons on frozen candidates
+
+With the OWASP documents, BGE tokenizer, and both MiniLM models cached locally,
+run the same reranker comparison on the archived v2.0 hybrid candidate pools.
+
+```sh
+HF_HUB_OFFLINE=1 uv run security-rag evaluate-reranker-benchmark
+```
+
+The command validates the source and chunking revisions, rebuilds the exact
+children, and scores the archived candidate order without querying the stores.
+It compares MiniLM L-6 and L-12 with two input formats and tests rank fusion with
+the archived hybrid order. [Results and raw scores](retrieval-report.md#frozen-pool-experiment)
+
 ## Answer review
 
 `--answers` calls the production `Ask.run` use case with real retrieval, batched
