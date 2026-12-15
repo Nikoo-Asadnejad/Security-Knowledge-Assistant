@@ -14,7 +14,7 @@
   {
     "id": "repeated-section-uses-a-slot-without-credit",
     "evidence": ["Controls", "Validation"],
-    "ranked": ["Controls", "Controls", "Validation"],
+    "ranked": ["Controls", "Control details", "Validation"],
     "expected": 0.6666666666666666
   },
   {

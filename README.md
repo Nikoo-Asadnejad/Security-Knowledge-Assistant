@@ -361,8 +361,8 @@ be supplied through the factory without changing the prompt/output pipeline.
 
 Phase 7 compares dense-only, BM25-only, fused, and reranked results on the same
 labeled questions, including code/keyword cases and semantic paraphrases. Reports
-measure candidate recall, final Recall@3/MRR@3, exact-code hit rate, reviewed context
-quality, and stage timings. Synthetic error codes belong in isolated tests; retrieval cannot
+measure candidate recall, five Top-3 retrieval metrics, exact-code hit rate, reviewed
+context quality, and stage timings. Synthetic error codes belong in isolated tests; retrieval cannot
 supply error-code documentation absent from the OWASP corpus. The full defaults,
 initial-ingestion acceptance criteria, and failure behavior are in the implementation plan.
 
@@ -528,12 +528,13 @@ dense-only, BM25-only, hybrid RRF, and hybrid with reranking on the same corpus.
 
 ```sh
 uv run security-rag evaluate --validate-only
-uv run security-rag evaluate --answers --output evaluation/results/full.json
+uv run security-rag evaluate --output evaluation/results/retrieval-v2.json
+uv run security-rag evaluate --answers --output evaluation/results/full-v2.json
 ```
 
-Reports include section-level candidate recall, Recall@3, MRR@3, exact-code hits,
-stage timings, and answer/abstention results. Correctness and semantic citation
-support use explicit review fields; citation-label validity alone is insufficient.
+Reports include section-level candidate recall, Recall@3, Precision@3, Hit Rate@3,
+MRR@3, graded nDCG@3, exact-code hits, stage timings, and answer and abstention
+results. Correctness and semantic citation support use explicit review fields.
 
 The isolated API-key rotation example can also be checked without any database or LLM:
 
@@ -546,7 +547,10 @@ immediate-revocation decoy. Exact texts and measured results are in the evaluati
 
 ## Evaluation results
 
-The 2026-12-11 baseline used 20 labeled questions against 168 indexed children.
+The latest run scores all five metrics against the graded OWASP judgments on the
+168-child index. [Top-3 retrieval report](evaluation/retrieval-report.md)
+
+The 2026-12-11 baseline used version 1.0 of the 20-question dataset.
 Retrieval relevance averages cover 16 answerable questions; exact-code hit rates
 cover five code questions. The four unsupported cases are evaluated for abstention.
 

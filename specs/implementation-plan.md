@@ -562,7 +562,8 @@ Measure:
 
 - Dense-candidate Recall@20
 - BM25-candidate Recall@20 and fused-candidate Recall@20
-- Reranked Recall@3 and MRR@3 over final child hits, using expected document/section relevance labels
+- Recall@3, Precision@3, Hit Rate@3, MRR@3, and graded nDCG@3 over final child hits
+  for all four retrieval variants, using section-level judgments
 - Exact-code/keyword hit rate at candidate and final stages, including near-match false positives and losses during fusion or reranking
 - Relevant-section coverage in the final expanded context after budgeting, reported separately from child retrieval metrics
 - Number of distinct parents included and generation-context token count
@@ -746,6 +747,10 @@ answer-quality release gate or evidence that reranking improves this corpus.
 - Compare dense-only, BM25-only, fused, and reranked relevance on the same questions, including code/keyword cases and semantic paraphrases.
 - Test grounded answer generation.
 - Document architecture, installation, endpoints, and limitations.
+
+The follow-up added dedicated fixtures and graded OWASP judgments for the five
+Top-3 metrics. [Retrieval metrics plan](retrieval-metrics-plan.md) ·
+[Measured results](../evaluation/retrieval-report.md)
 
 **Acceptance:** The system can be evaluated reproducibly and run locally following the README.
 

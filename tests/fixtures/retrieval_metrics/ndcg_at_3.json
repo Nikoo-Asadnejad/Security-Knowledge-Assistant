@@ -24,7 +24,7 @@
     "id": "duplicate-contributes-zero-and-keeps-rank-three-discount",
     "evidence": ["Controls", "Validation"],
     "grades": {"Controls": 2, "Validation": 1},
-    "ranked": ["Controls", "Controls", "Validation"],
+    "ranked": ["Controls", "Control details", "Validation"],
     "expected": 0.9639404333166532
   },
   {

@@ -1,18 +1,18 @@
 # Reproducible local evaluation
 
-`questions.json` version 1.0 contains 20 hand-authored questions: six semantic
-paraphrases, five exact LLM codes, five keyword questions, and four questions whose
-requested facts are absent from this corpus. All ten documents are represented.
-Labels include expected answer facts, exact relative Markdown heading paths, source
-excerpts, and SHA-256 hashes of the original files. The excerpts come from the OWASP
-GenAI Security Project's 2026 documents under CC BY-SA 4.0; see the repository's
-OWASP attribution and each document's original source URL in result records.
-Questions and expected facts were prepared for this project; they are not an
-independently adjudicated benchmark.
+`questions.json` version 2.0 contains 20 hand-authored questions. Six are semantic
+paraphrases, five ask for exact LLM codes, five use keywords, and four have no
+answer in the corpus. Version 2.0 grades 25 source sections across the 16 answerable
+questions. Six questions have more than one labeled section. The dataset pins the
+original files by SHA-256 and records the expected facts, exact relative Markdown
+heading paths, and source excerpts. It uses all ten of the OWASP GenAI Security
+Project's 2026 documents under CC BY-SA 4.0. The relevance judgments come from
+source review for this project. [Latest retrieval report](retrieval-report.md)
 
 ## Commands
 
-Run from the repository root, using the existing `.env` and installed Ollama tag.
+Run from the repository root with the existing `.env`. Answer evaluation also
+requires the configured Ollama model.
 
 ```sh
 uv sync
@@ -23,9 +23,10 @@ docker compose up -d postgres qdrant
 uv run security-rag migrate
 uv run security-rag ingest
 # Uses the existing indexed corpus; writes no PostgreSQL or Qdrant records:
-uv run security-rag evaluate --output evaluation/results/retrieval.json
+uv run security-rag evaluate --output evaluation/results/retrieval-v2.json
 # Also evaluates the same production Ask use case used by POST /ask:
-uv run security-rag evaluate --answers --output evaluation/results/full.json
+uv run security-rag evaluate --answers --output evaluation/results/full-v2.json
+uv run pytest -q tests/test_retrieval_metrics.py tests/test_evaluation.py
 uv run pytest -q
 uv run ruff check .
 ```
@@ -34,10 +35,10 @@ Start your existing Ollama container before `--answers`, or use the optional
 Compose service as described in the main README. Models load lazily and may fetch
 missing artifacts. For a populated Hugging Face cache, `HF_HUB_OFFLINE=1` avoids
 Hub checks; it fails if required files are unavailable. No LLM model is pulled.
-Use a different output filename to retain earlier runs. Reports are ignored by
-Git and atomically checkpointed after every question. Nonzero exit means at least
-one dependency failed; inspect error types rather than interpreting missing
-measurements as relevance scores. Error strings are excluded to avoid leaking
+Use a different output filename to retain earlier runs. The command atomically
+checkpoints raw JSON after every question. Git ignores `evaluation/results/`.
+A nonzero exit signals an evaluation failure. Inspect the error types in any
+partial report. Error strings are excluded to avoid leaking
 connection details. The evaluator checks completed ingestion, index coverage,
 chunking/sparse configuration, and indexed source hashes before comparing results.
 Run while ingestion and API traffic are stopped for meaningful timing comparisons.
@@ -64,20 +65,40 @@ same hybrid pool, preserving original order on score ties, then selects three.
 There are no extra collections, Top-K sweeps, or changed chunking parameters.
 
 A relevant unit is a labeled `(filename, heading path)` section, including its
-subsections. Matching uses heading components, not substring matching or a whole
-document match. Multiple children in one labeled section count once. Candidate
-recall is the fraction of labeled units represented in the retained pool of 20;
-Recall@3 is that fraction in the final three children. MRR@3 is the reciprocal rank
-of the first relevant child (zero for a miss). Exact-code hit@3 additionally requires
-both a relevant section and the complete canonical code in indexed lexical input.
-For single-section questions recall reduces to a section hit indicator. These are
-section-level metrics, not exhaustive child-level relevance judgments.
+subsections. Matching uses exact heading components. Grade `2` means direct
+evidence, grade `1` means supporting evidence, and an unmatched child has grade
+`0`. Binary metrics count either positive grade as relevant. Legacy labels with
+no `grade` field receive `1`.
 
-Retrieval metrics exclude the four unanswerable questions (`null`, not zero).
-Exact-code averages use only the five code questions. Reports preserve individual
-rows, candidate IDs, final text, scores and source paths for inspection. Summary
-counts and error counts must be read alongside averages: failed modes have missing
-scores, not successful zero-relevance results.
+| Metric | Per-question calculation |
+| --- | --- |
+| Recall@3 | Distinct labeled sections found in the first three results divided by all labeled sections for the question. |
+| Precision@3 | Ranks in the first three results that introduce at least one new labeled section, divided by three. |
+| Hit Rate@3 | `1` if any of the first three results matches a labeled section, otherwise `0`. |
+| MRR@3 | Reciprocal of the first relevant rank (`1`, `1/2`, or `1/3`), or `0` for a miss. MRR is the mean across questions. |
+| nDCG@3 | Sum of `(2^grade − 1) / log₂(rank + 1)` across the first three ranks, divided by the gain of the best three grades among all labeled sections. |
+
+The evaluator keeps the original ranks. A repeated section occupies its result
+position and earns zero additional precision or nDCG credit. If a custom dataset
+has overlapping section labels, a result can cover multiple labels for recall.
+That rank earns one precision credit and uses the highest newly matched grade
+for nDCG. Unfilled result positions contribute zero. For example, a relevant
+section at rank two with a second relevant section missing scores `0.5` recall,
+`1/3` precision, `1` for the hit indicator, and `0.5` reciprocal rank. Its nDCG
+depends on the two relevance grades. [Microsoft Research on MRR](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-179.pdf#page=5) · [Stanford on ranked retrieval metrics](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html)
+
+Candidate recall measures section coverage in the retained pool of up to 20.
+Exact-code hit@3 requires a relevant section and the complete canonical code in
+its indexed lexical input. Its mean covers the five exact-code questions.
+
+The report takes the arithmetic mean of per-question scores for each variant.
+The four unsupported questions have `null` relevance scores and are evaluated
+for abstention with `--answers`. Dependency errors appear in `errors` and are
+excluded from the means. `questions` counts successful retrieval runs, and
+`scored_questions` counts successful runs with relevance judgments. Each row
+records candidate IDs, final children, scores, source paths, and evidence grades.
+Each of the five Top-3 metrics has a deterministic fixture dataset that exercises
+the same scorer. [Metric fixtures](../tests/fixtures/retrieval_metrics)
 
 Timings use sequential wall-clock milliseconds. Encoding is shared by all four
 variants and charged to each pipeline total. Each baseline currently encodes both
@@ -161,9 +182,9 @@ The dataset is an adaptation of the OWASP documents and is distributed under
 contains the unmodified documents. Changes consist of questions, selected excerpts,
 relevance labels, expected answer facts, and source hashes.
 
-## Local baseline — 2026-12-11
+## Historical baseline — 2026-12-11
 
-The first complete run used the existing 168-child index, local `qwen2.5:3b`,
+The first complete run used dataset 1.0, the existing 168-child index, local `qwen2.5:3b`,
 4,096 context tokens and a 512-token output budget. All 20 questions ran through
 all four retrieval variants without retrieval errors. Retrieval relevance averages
 use 16 answerable questions; exact-code hit rate uses five code questions.

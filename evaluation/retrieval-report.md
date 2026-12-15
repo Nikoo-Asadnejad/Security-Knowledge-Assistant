@@ -1,0 +1,62 @@
+# Top-3 retrieval evaluation · 2026-12-15
+
+Both runs used the existing 168-child PostgreSQL and Qdrant corpus, the BGE
+`BAAI/bge-small-en-v1.5` encoder, and the `Xenova/ms-marco-MiniLM-L-6-v2`
+reranker. Each variant completed all 20 questions with zero retrieval errors.
+Top-3 scores average the 16 answerable questions. Exact-code hits average five
+questions. These runs measured retrieval only. [Scoring rules](README.md#retrieval-metrics-and-timings)
+
+## Graded judgments · Version 2.0
+
+Version 2.0 retains all 20 prompts and adds nine evidence sections, for 25
+judgments across 16 answerable questions. Six questions have multiple judgments.
+For example, `q02` gives direct credit to passages on authorizing retrieval and
+supporting credit to additional vector-store protections. [Dataset](questions.json)
+
+| Variant | Candidate Recall@20 | Recall@3 | Precision@3 | Hit Rate@3 | MRR@3 | nDCG@3 | Exact-code hit@3 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dense | 0.9010 | 0.6302 | 0.2708 | 0.8125 | 0.6875 | 0.6287 | 0.80 |
+| BM25 | 0.8125 | 0.6719 | 0.2917 | 0.7500 | 0.6563 | 0.6217 | 0.80 |
+| Hybrid RRF | 0.9167 | 0.7240 | 0.3125 | 0.8750 | 0.7604 | 0.6966 | 1.00 |
+| Hybrid + reranker | 0.9167 | 0.6563 | 0.2917 | 0.7500 | 0.6563 | 0.6029 | 0.80 |
+
+Hybrid RRF led all five metrics in this run. Reranking improved nDCG@3 on `q03`
+from 0.5563 to 0.9073 and moved `q10`'s labeled section out of the top three.
+Across all labeled questions, reranking lowered nDCG@3 by 0.0937
+and reduced hits from 14 to 12 with the same candidate pools. The reranker stage
+averaged 843 ms in this run. The metrics reflect the authored section judgments
+on this development set.
+
+## Original judgments · Version 1.0
+
+The original dataset labels one section for each answerable question. Recall@3
+and Hit Rate@3 therefore share a value for every variant. This run uses the
+current scorer with the original judgments and a binary relevance grade of 1.
+
+| Variant | Candidate Recall@20 | Recall@3 | Precision@3 | Hit Rate@3 | MRR@3 | nDCG@3 | Exact-code hit@3 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dense | 0.9375 | 0.7500 | 0.2500 | 0.7500 | 0.6563 | 0.6808 | 0.60 |
+| BM25 | 0.8125 | 0.6875 | 0.2292 | 0.6875 | 0.6146 | 0.6332 | 0.60 |
+| Hybrid RRF | 0.9375 | 0.7500 | 0.2500 | 0.7500 | 0.7083 | 0.7188 | 0.80 |
+| Hybrid + reranker | 0.9375 | 0.6250 | 0.2083 | 0.6250 | 0.5625 | 0.5789 | 0.60 |
+
+Compare retrieval variants within each run. The judgment changes affect the
+denominators and credit, and the Qdrant hybrid Top-3 order differed for four
+questions across these runs.
+
+## Reproduce the reports
+
+```sh
+uv run security-rag evaluate --validate-only
+HF_HUB_OFFLINE=1 uv run security-rag evaluate --output evaluation/results/retrieval-v2.json
+legacy_dataset=$(mktemp)
+git show d8d7be0:evaluation/questions.json > "$legacy_dataset"
+HF_HUB_OFFLINE=1 uv run security-rag evaluate --dataset "$legacy_dataset" \
+  --output evaluation/results/retrieval-v1-five-metrics.json
+```
+
+The commands use cached model files and the existing index. The raw JSON reports
+include all per-question rankings, judgments, scores, model versions, source
+hashes, and timings. Their dataset hashes are
+`597a5ffe3a6639dfdfa41ec9993df71de381288bdec3d80e2852effcca0f1bdc` for v2.0 and
+`6dbdd33bb705c865dccf3bd840150f44915c028327af2f0f36a6d2fa4dc5994e` for v1.0.

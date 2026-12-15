@@ -9,7 +9,7 @@
   {
     "id": "repeat-of-same-section",
     "evidence": ["Controls", "Validation"],
-    "ranked": ["Controls", "Controls", "Controls"],
+    "ranked": ["Controls", "Control details", "Control examples"],
     "expected": 0.5,
     "candidate_recall": 0.5
   },

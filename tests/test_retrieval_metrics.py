@@ -19,8 +19,16 @@ def metric_cases(metric):
 
 @pytest.fixture
 def score_case(tokenizer, make_document):
-    headings = ("Controls", "Validation", "Overview", "Examples", "Hardening")
-    document = make_document("".join(f"### {heading}\nFixture text.\n\n" for heading in headings))
+    headings = (
+        "### Controls",
+        "#### Control details",
+        "#### Control examples",
+        "### Validation",
+        "### Overview",
+        "### Examples",
+        "### Hardening",
+    )
+    document = make_document("".join(f"{heading}\nFixture text.\n\n" for heading in headings))
     chunks = MarkdownChunker(tokenizer).chunk(document)
     children = {child.heading_path[-1]: child for child in chunks.children}
 
