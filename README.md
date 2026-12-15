@@ -524,8 +524,13 @@ added. OWASP content must retain its attribution and comply with its source lice
 
 ## Evaluation
 
-The fixed [20-question dataset and evaluation guide](evaluation/README.md) compare
-dense-only, BM25-only, hybrid RRF, and hybrid with reranking on the same corpus.
+The 20-question development benchmark compares dense-only, BM25-only, hybrid RRF,
+and hybrid with reranking on the same 168-child OWASP index. In the archived run,
+hybrid RRF scored **0.6966 nDCG@3**, the current MiniLM L-6 reranker scored
+**0.6029**, and body-only L-6 scored **0.6341** on replay of the same pools.
+[Evaluation report](evaluation/retrieval-report.md) ·
+[Evaluation guide](evaluation/README.md) ·
+[Development dataset](evaluation/questions.json)
 
 ```sh
 uv run security-rag evaluate --validate-only
@@ -537,6 +542,12 @@ Reports include section-level candidate recall, Recall@3, Precision@3, Hit Rate@
 MRR@3, graded nDCG@3, exact-code hits, stage timings, and answer and abstention
 results. Correctness and semantic citation support use explicit review fields.
 
+Replay the frozen candidate pools with the cached L-6 and L-12 models.
+
+```sh
+HF_HUB_OFFLINE=1 uv run security-rag evaluate-reranker-benchmark
+```
+
 The isolated API-key rotation example can also be checked without any database or LLM:
 
 ```sh
@@ -546,10 +557,7 @@ uv run security-rag evaluate-reranker
 It compares FastEmbed MiniLM L-6 and L-12 on the same fixed passages, including the
 immediate-revocation decoy. Exact texts and measured results are in the evaluation guide.
 
-## Evaluation results
-
-The latest run scores all five metrics against the graded OWASP judgments on the
-168-child index. [Top-3 retrieval report](evaluation/retrieval-report.md)
+## Historical evaluation results
 
 The 2026-12-11 baseline used version 1.0 of the 20-question dataset.
 Retrieval relevance averages cover 16 answerable questions; exact-code hit rates
