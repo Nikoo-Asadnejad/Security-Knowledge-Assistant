@@ -79,6 +79,14 @@ about deterministic authorization, while the two judged LLM08 passages were
 below the cutoff. For `q11`, the direct hard-spending-cap section was absent
 from the candidate pool. The benchmark keeps the original judgments for comparison.
 
+## Planned comparisons
+
+The experiment will hold the candidate order and judgments fixed while varying
+MiniLM size, passage formatting, and whether the model replaces or is combined
+with the hybrid rank. A configuration must improve nDCG@3 and preserve the other
+Top-3 metrics and every exact-code hit to warrant held-out testing.
+[Experiment plan](../specs/reranker-experiment-plan.md)
+
 ## Reproduce the reports
 
 ```sh
