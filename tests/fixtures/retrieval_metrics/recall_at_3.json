@@ -1,0 +1,37 @@
+[
+  {
+    "id": "one-of-two-with-second-evidence-outside-top-three",
+    "evidence": ["Controls", "Validation"],
+    "ranked": ["Overview", "Controls", "Examples", "Validation"],
+    "expected": 0.5,
+    "candidate_recall": 1.0
+  },
+  {
+    "id": "repeat-of-same-section",
+    "evidence": ["Controls", "Validation"],
+    "ranked": ["Controls", "Controls", "Controls"],
+    "expected": 0.5,
+    "candidate_recall": 0.5
+  },
+  {
+    "id": "complete-coverage",
+    "evidence": ["Controls", "Validation"],
+    "ranked": ["Validation", "Overview", "Controls"],
+    "expected": 1.0,
+    "candidate_recall": 1.0
+  },
+  {
+    "id": "no-evidence-returned",
+    "evidence": ["Controls"],
+    "ranked": [],
+    "expected": 0.0,
+    "candidate_recall": 0.0
+  },
+  {
+    "id": "unsupported-question",
+    "evidence": [],
+    "ranked": ["Controls"],
+    "expected": null,
+    "candidate_recall": null
+  }
+]

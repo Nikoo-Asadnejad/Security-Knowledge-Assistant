@@ -7,39 +7,12 @@ from time import perf_counter
 
 from security_rag.core.application.answer import AnswerResult
 from security_rag.core.application.ports import Candidate, QueryEncoder, Reranker, SearchFilters
-from security_rag.core.domain.lexical import identifiers, lexical_text
-from security_rag.evaluation.dataset import Dataset, Question, dataset_hash
+from security_rag.core.application.search import CANDIDATE_LIMIT, RESULT_LIMIT
+from security_rag.evaluation.dataset import Dataset, dataset_hash
+from security_rag.evaluation.metrics import retrieval_metrics
 from security_rag.infrastructure.persistence.qdrant import QdrantSearchIndex
 
 MODES = ("dense", "bm25", "hybrid", "hybrid_reranked")
-
-
-def retrieval_metrics(
-    question: Question, candidates: list[Candidate], final: list[Candidate]
-) -> dict:
-    def covered(hits: list[Candidate]) -> set[int]:
-        return {
-            i
-            for i, label in enumerate(question.evidence)
-            if any(label.matches(hit.child) for hit in hits)
-        }
-
-    count = len(question.evidence)
-    first = next((rank for rank, hit in enumerate(final[:3], 1) if covered([hit])), None)
-    return {
-        "candidate_recall": len(covered(candidates)) / count if count else None,
-        "recall_at_3": len(covered(final[:3])) / count if count else None,
-        "mrr_at_3": (1 / first if first else 0.0) if count else None,
-        "exact_code_hit_at_3": float(
-            any(
-                question.exact_code in identifiers(lexical_text(hit.child))
-                and any(label.matches(hit.child) for label in question.evidence)
-                for hit in final[:3]
-            )
-        )
-        if question.exact_code
-        else None,
-    }
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -128,8 +101,8 @@ def evaluate(
         "dataset_version": dataset.version,
         "dataset_hash": dataset_hash(dataset),
         "source_hashes": dataset.source_hashes,
-        "candidate_limit": 20,
-        "final_limit": 3,
+        "candidate_limit": CANDIDATE_LIMIT,
+        "final_limit": RESULT_LIMIT,
         "timing_policy": "sequential wall milliseconds; first question includes lazy loading; "
         "encoding shared by four modes; server RRF includes branch prefetches",
         "rows": [],
@@ -162,17 +135,17 @@ def evaluate(
                     if len(scores) != len(pool) or not all(isfinite(s) for s in scores):
                         raise ValueError("Invalid evaluation reranker scores")
                     order = sorted(range(len(pool)), key=lambda i: (-scores[i], i))
-                    final = [Candidate(pool[i].child, scores[i]) for i in order[:3]]
+                    final = [Candidate(pool[i].child, scores[i]) for i in order[:RESULT_LIMIT]]
                 else:
                     pool = index.candidates(
                         dense,
                         sparse if sparse.indices else None,
                         SearchFilters(),
-                        limit=20,
+                        limit=CANDIDATE_LIMIT,
                         mode=mode,
                     )
                     pools[mode] = pool
-                    final = pool[:3]
+                    final = pool[:RESULT_LIMIT]
                 elapsed = (perf_counter() - started) * 1000
                 row["retrieval"][mode] = {
                     "metrics": retrieval_metrics(question, pool, final),

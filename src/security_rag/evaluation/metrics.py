@@ -1,0 +1,33 @@
+"""Score ranked child chunks against section-level evidence judgments."""
+
+from security_rag.core.application.ports import Candidate
+from security_rag.core.application.search import RESULT_LIMIT
+from security_rag.core.domain.lexical import identifiers, lexical_text
+from security_rag.evaluation.dataset import Question
+
+
+def retrieval_metrics(
+    question: Question, candidates: list[Candidate], final: list[Candidate]
+) -> dict[str, float | None]:
+    def matching_sections(hit: Candidate) -> set[int]:
+        return {i for i, label in enumerate(question.evidence) if label.matches(hit.child)}
+
+    top = final[:RESULT_LIMIT]
+    ranked_sections = [matching_sections(hit) for hit in top]
+    found = set().union(*ranked_sections)
+    candidate_sections = set().union(*(matching_sections(hit) for hit in candidates))
+    count = len(question.evidence)
+    first = next((rank for rank, sections in enumerate(ranked_sections, 1) if sections), None)
+    return {
+        "candidate_recall": len(candidate_sections) / count if count else None,
+        "recall_at_3": len(found) / count if count else None,
+        "mrr_at_3": (1 / first if first else 0.0) if count else None,
+        "exact_code_hit_at_3": float(
+            any(
+                sections and question.exact_code in identifiers(lexical_text(hit.child))
+                for hit, sections in zip(top, ranked_sections, strict=True)
+            )
+        )
+        if question.exact_code
+        else None,
+    }
