@@ -1,0 +1,32 @@
+[
+  {
+    "id": "partial-coverage-is-a-hit",
+    "evidence": ["Controls", "Validation"],
+    "ranked": ["Overview", "Controls", "Examples"],
+    "expected": 1.0
+  },
+  {
+    "id": "rank-three-is-a-hit",
+    "evidence": ["Controls"],
+    "ranked": ["Overview", "Examples", "Controls"],
+    "expected": 1.0
+  },
+  {
+    "id": "rank-four-is-a-miss",
+    "evidence": ["Controls"],
+    "ranked": ["Overview", "Validation", "Examples", "Controls"],
+    "expected": 0.0
+  },
+  {
+    "id": "empty-list-is-a-miss",
+    "evidence": ["Controls"],
+    "ranked": [],
+    "expected": 0.0
+  },
+  {
+    "id": "unsupported-question",
+    "evidence": [],
+    "ranked": [],
+    "expected": null
+  }
+]

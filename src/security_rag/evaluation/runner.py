@@ -21,6 +21,7 @@ def summarize(rows: list[dict]) -> dict:
         runs = [row["retrieval"][mode] for row in rows if mode in row["retrieval"]]
         summary[mode] = {
             "questions": len(runs),
+            "scored_questions": sum(r["metrics"].get("recall_at_3") is not None for r in runs),
             "errors": len(rows) - len(runs),
             "stage_ms_mean": mean(r["stage_ms"] for r in runs) if runs else None,
             "pipeline_ms_mean": mean(r["pipeline_ms"] for r in runs) if runs else None,

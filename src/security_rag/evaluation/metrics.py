@@ -9,6 +9,7 @@ RETRIEVAL_METRICS = (
     "candidate_recall",
     "recall_at_3",
     "precision_at_3",
+    "hit_rate_at_3",
     "mrr_at_3",
     "exact_code_hit_at_3",
 )
@@ -36,6 +37,7 @@ def retrieval_metrics(
         "precision_at_3": sum(bool(sections) for sections in new_sections) / RESULT_LIMIT
         if count
         else None,
+        "hit_rate_at_3": float(bool(found)) if count else None,
         "mrr_at_3": (1 / first if first else 0.0) if count else None,
         "exact_code_hit_at_3": float(
             any(

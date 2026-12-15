@@ -6,6 +6,7 @@ import pytest
 from security_rag.core.application.ports import Candidate
 from security_rag.evaluation.dataset import Evidence, Question
 from security_rag.evaluation.metrics import retrieval_metrics
+from security_rag.evaluation.runner import summarize
 from security_rag.infrastructure.markdown_chunker import MarkdownChunker
 
 FIXTURES = Path(__file__).parent / "fixtures" / "retrieval_metrics"
@@ -53,3 +54,22 @@ def test_recall_at_3(case, score_case):
 @pytest.mark.parametrize("case", metric_cases("precision_at_3"))
 def test_precision_at_3(case, score_case):
     assert score_case(case)["precision_at_3"] == case["expected"]
+
+
+@pytest.mark.parametrize("case", metric_cases("hit_rate_at_3"))
+def test_hit_rate_at_3(case, score_case):
+    assert score_case(case)["hit_rate_at_3"] == case["expected"]
+
+
+def test_hit_rate_summary_uses_successful_labeled_questions(score_case):
+    cases = json.loads((FIXTURES / "hit_rate_at_3.json").read_text())
+    runs = [
+        {"retrieval": {"dense": {"metrics": score_case(case), "stage_ms": 0, "pipeline_ms": 0}}}
+        for case in cases
+    ]
+    runs.append({"retrieval": {}, "retrieval_error_type": "RuntimeError"})
+    summary = summarize(runs)["dense"]
+    assert summary["questions"] == 5
+    assert summary["scored_questions"] == 4
+    assert summary["errors"] == 1
+    assert summary["hit_rate_at_3"] == 0.5
