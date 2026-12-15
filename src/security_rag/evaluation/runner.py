@@ -9,7 +9,7 @@ from security_rag.core.application.answer import AnswerResult
 from security_rag.core.application.ports import Candidate, QueryEncoder, Reranker, SearchFilters
 from security_rag.core.application.search import CANDIDATE_LIMIT, RESULT_LIMIT
 from security_rag.evaluation.dataset import Dataset, dataset_hash
-from security_rag.evaluation.metrics import RETRIEVAL_METRICS, retrieval_metrics
+from security_rag.evaluation.metrics import mean_retrieval_metrics, retrieval_metrics
 from security_rag.infrastructure.persistence.qdrant import QdrantSearchIndex
 
 MODES = ("dense", "bm25", "hybrid", "hybrid_reranked")
@@ -25,16 +25,7 @@ def summarize(rows: list[dict]) -> dict:
             "errors": len(rows) - len(runs),
             "stage_ms_mean": mean(r["stage_ms"] for r in runs) if runs else None,
             "pipeline_ms_mean": mean(r["pipeline_ms"] for r in runs) if runs else None,
-            **{
-                metric: mean(values)
-                if (
-                    values := [
-                        r["metrics"][metric] for r in runs if r["metrics"].get(metric) is not None
-                    ]
-                )
-                else None
-                for metric in RETRIEVAL_METRICS
-            },
+            **mean_retrieval_metrics([r["metrics"] for r in runs]),
         }
     answers = [r["ask"] for r in rows if "ask" in r and "error_type" not in r["ask"]]
     negatives = [r for r in rows if "ask" in r and r["category"] == "insufficient_evidence"]

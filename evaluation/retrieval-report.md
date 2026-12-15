@@ -103,3 +103,13 @@ include all per-question rankings, judgments, scores, model versions, source
 hashes, and timings. Their dataset hashes are
 `597a5ffe3a6639dfdfa41ec9993df71de381288bdec3d80e2852effcca0f1bdc` for v2.0 and
 `6dbdd33bb705c865dccf3bd840150f44915c028327af2f0f36a6d2fa4dc5994e` for v1.0.
+
+Replay the archived hybrid pools with the installed L-6 and L-12 model caches.
+The experiment uses the local OWASP files and BGE tokenizer.
+
+```sh
+HF_HUB_OFFLINE=1 uv run security-rag evaluate-reranker-benchmark
+```
+
+The command writes `evaluation/results/reranker-benchmark.json` and reports
+model errors and failure to reproduce the archived L-6 ordering.

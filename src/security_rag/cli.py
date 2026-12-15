@@ -48,13 +48,34 @@ def main() -> None:
     reranker_case.add_argument(
         "--output", type=Path, default=Path("evaluation/results/api-key-rotation.json")
     )
+    reranker_benchmark = commands.add_parser(
+        "evaluate-reranker-benchmark", help="Compare rerankers on archived hybrid candidate pools"
+    )
+    reranker_benchmark.add_argument(
+        "--dataset", type=Path, default=Path("evaluation/questions.json")
+    )
+    reranker_benchmark.add_argument(
+        "--baseline", type=Path, default=Path("evaluation/reports/retrieval-v2-2026-12-15.json")
+    )
+    reranker_benchmark.add_argument(
+        "--output", type=Path, default=Path("evaluation/results/reranker-benchmark.json")
+    )
     args = parser.parse_args()
     if args.command is None:
         parser.print_help()
         return
     try:
         settings = Settings()
-        if args.command == "evaluate-reranker":
+        if args.command == "evaluate-reranker-benchmark":
+            from security_rag.evaluation.reranker_experiment import run_experiment
+
+            report = run_experiment(settings, args.dataset, args.baseline, args.output)
+            print(json.dumps({"output": str(args.output), "summary": report["summary"]}, indent=2))
+            if not all(report["baseline_top_three_reproduced"].values()) or any(
+                result["errors"] for result in report["summary"].values()
+            ):
+                parser.exit(1, "Reranker benchmark recorded errors or baseline drift.\n")
+        elif args.command == "evaluate-reranker":
             from security_rag.evaluation.reranker_case import run_case
 
             report = run_case(settings, args.dataset, args.output)

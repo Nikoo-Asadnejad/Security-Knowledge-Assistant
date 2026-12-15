@@ -1,7 +1,8 @@
 """Score ranked child chunks against section-level evidence judgments."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from math import log2
+from statistics import mean
 
 from security_rag.core.application.ports import Candidate
 from security_rag.core.application.search import RESULT_LIMIT
@@ -17,6 +18,14 @@ RETRIEVAL_METRICS = (
     "ndcg_at_3",
     "exact_code_hit_at_3",
 )
+
+
+def mean_retrieval_metrics(scores: Sequence[dict[str, float | None]]) -> dict[str, float | None]:
+    averages = {}
+    for metric in RETRIEVAL_METRICS:
+        values = [value for score in scores if (value := score.get(metric)) is not None]
+        averages[metric] = mean(values) if values else None
+    return averages
 
 
 def _dcg(grades: Iterable[int]) -> float:
