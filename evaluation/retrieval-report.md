@@ -47,6 +47,38 @@ Compare retrieval variants within each run. The judgment changes affect the
 denominators and credit, and the Qdrant hybrid Top-3 order differed for four
 questions across these runs.
 
+## Why full reranking lost evidence
+
+For every query, the cross-encoder received the same ordered pool of up to 20
+children returned by hybrid RRF. Rebuilding the children from the pinned source
+and tokenizer reproduced all 20 reranked Top-3 lists and their scores. Candidate
+recall was 0.9167 for both variants. The average loss came from the replacement
+ranking. Of the 16 scored questions, reranking lowered nDCG on four, raised it on
+three, and tied on nine.
+
+| Question | Evidence moved by MiniLM L-6 | RRF rank → reranked rank | Change in nDCG@3 |
+| --- | --- | ---: | ---: |
+| `q02` | Foundational controls for protecting customer records | 3 → 9 | −0.2781 |
+| `q06` | Concrete controls for model-generated database queries and browser output | 1 → 2 | −0.3691 |
+| `q10` | LLM07 verification and action controls | 1 → 14 | −1.0000 |
+| `q16` | Concrete examples of harm from interpreting control characters | 1 → 2 | −0.3410 |
+
+In `q02`, generic injection and disclosure descriptions outranked the requested
+retrieval controls. In `q10`, the LLM07 overview scored `0.5401` and the section
+that specifies the controls scored `−5.6553`. The reranker kept a passage from
+the right document but lost its only judged section and one exact-code hit.
+In `q06` and `q16`, the same LLM10 description moved above the more detailed
+evidence. The description includes related risks, while the labeled sections
+supply the requested mitigations or consequences. These examples show where
+the model over-ranked topical similarity on this benchmark.
+
+Reranking helped `q03` by moving a second direct section about limiting mailbox
+tools from rank 16 to 2. Two other cases illustrate the limits of the judgments
+and candidate pool. For `q04`, both Top-3 lists include an unjudged LLM01 passage
+about deterministic authorization, while the two judged LLM08 passages were
+below the cutoff. For `q11`, the direct hard-spending-cap section was absent
+from the candidate pool. The benchmark keeps the original judgments for comparison.
+
 ## Reproduce the reports
 
 ```sh
