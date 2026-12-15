@@ -47,6 +47,7 @@ def test_metrics_count_sections_once_and_observe_rank(tokenizer, make_document):
     assert metrics == {
         "candidate_recall": 1,
         "recall_at_3": 1,
+        "precision_at_3": 1 / 3,
         "mrr_at_3": 0.5,
         "exact_code_hit_at_3": 1,
     }

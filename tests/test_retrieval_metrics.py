@@ -48,3 +48,8 @@ def test_recall_at_3(case, score_case):
     metrics = score_case(case)
     assert metrics["recall_at_3"] == case["expected"]
     assert metrics["candidate_recall"] == case["candidate_recall"]
+
+
+@pytest.mark.parametrize("case", metric_cases("precision_at_3"))
+def test_precision_at_3(case, score_case):
+    assert score_case(case)["precision_at_3"] == case["expected"]

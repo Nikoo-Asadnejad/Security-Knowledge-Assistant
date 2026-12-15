@@ -9,7 +9,7 @@ from security_rag.core.application.answer import AnswerResult
 from security_rag.core.application.ports import Candidate, QueryEncoder, Reranker, SearchFilters
 from security_rag.core.application.search import CANDIDATE_LIMIT, RESULT_LIMIT
 from security_rag.evaluation.dataset import Dataset, dataset_hash
-from security_rag.evaluation.metrics import retrieval_metrics
+from security_rag.evaluation.metrics import RETRIEVAL_METRICS, retrieval_metrics
 from security_rag.infrastructure.persistence.qdrant import QdrantSearchIndex
 
 MODES = ("dense", "bm25", "hybrid", "hybrid_reranked")
@@ -28,11 +28,11 @@ def summarize(rows: list[dict]) -> dict:
                 metric: mean(values)
                 if (
                     values := [
-                        r["metrics"][metric] for r in runs if r["metrics"][metric] is not None
+                        r["metrics"][metric] for r in runs if r["metrics"].get(metric) is not None
                     ]
                 )
                 else None
-                for metric in ("candidate_recall", "recall_at_3", "mrr_at_3", "exact_code_hit_at_3")
+                for metric in RETRIEVAL_METRICS
             },
         }
     answers = [r["ask"] for r in rows if "ask" in r and "error_type" not in r["ask"]]

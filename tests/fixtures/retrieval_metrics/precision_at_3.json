@@ -1,0 +1,32 @@
+[
+  {
+    "id": "one-relevant-of-three",
+    "evidence": ["Controls", "Validation"],
+    "ranked": ["Overview", "Controls", "Examples"],
+    "expected": 0.3333333333333333
+  },
+  {
+    "id": "short-list-still-divides-by-three",
+    "evidence": ["Controls"],
+    "ranked": ["Controls"],
+    "expected": 0.3333333333333333
+  },
+  {
+    "id": "repeated-section-uses-a-slot-without-credit",
+    "evidence": ["Controls", "Validation"],
+    "ranked": ["Controls", "Controls", "Validation"],
+    "expected": 0.6666666666666666
+  },
+  {
+    "id": "relevant-at-rank-four",
+    "evidence": ["Controls"],
+    "ranked": ["Overview", "Examples", "Validation", "Controls"],
+    "expected": 0.0
+  },
+  {
+    "id": "unsupported-question",
+    "evidence": [],
+    "ranked": ["Controls"],
+    "expected": null
+  }
+]

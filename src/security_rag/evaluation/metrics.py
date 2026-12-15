@@ -5,6 +5,14 @@ from security_rag.core.application.search import RESULT_LIMIT
 from security_rag.core.domain.lexical import identifiers, lexical_text
 from security_rag.evaluation.dataset import Question
 
+RETRIEVAL_METRICS = (
+    "candidate_recall",
+    "recall_at_3",
+    "precision_at_3",
+    "mrr_at_3",
+    "exact_code_hit_at_3",
+)
+
 
 def retrieval_metrics(
     question: Question, candidates: list[Candidate], final: list[Candidate]
@@ -14,13 +22,20 @@ def retrieval_metrics(
 
     top = final[:RESULT_LIMIT]
     ranked_sections = [matching_sections(hit) for hit in top]
-    found = set().union(*ranked_sections)
+    found: set[int] = set()
+    new_sections = []
+    for sections in ranked_sections:
+        new_sections.append(sections - found)
+        found.update(sections)
     candidate_sections = set().union(*(matching_sections(hit) for hit in candidates))
     count = len(question.evidence)
     first = next((rank for rank, sections in enumerate(ranked_sections, 1) if sections), None)
     return {
         "candidate_recall": len(candidate_sections) / count if count else None,
         "recall_at_3": len(found) / count if count else None,
+        "precision_at_3": sum(bool(sections) for sections in new_sections) / RESULT_LIMIT
+        if count
+        else None,
         "mrr_at_3": (1 / first if first else 0.0) if count else None,
         "exact_code_hit_at_3": float(
             any(
