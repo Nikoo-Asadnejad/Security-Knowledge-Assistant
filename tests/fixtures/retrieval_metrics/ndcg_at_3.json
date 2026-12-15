@@ -1,0 +1,50 @@
+[
+  {
+    "id": "direct-before-supporting",
+    "evidence": ["Controls", "Validation"],
+    "grades": {"Controls": 2, "Validation": 1},
+    "ranked": ["Controls", "Validation", "Overview"],
+    "expected": 1.0
+  },
+  {
+    "id": "supporting-before-direct",
+    "evidence": ["Controls", "Validation"],
+    "grades": {"Controls": 2, "Validation": 1},
+    "ranked": ["Validation", "Controls", "Overview"],
+    "expected": 0.7967075809905066
+  },
+  {
+    "id": "unretrieved-direct-evidence-still-counts-in-ideal-order",
+    "evidence": ["Controls", "Validation"],
+    "grades": {"Controls": 2, "Validation": 1},
+    "ranked": ["Validation"],
+    "expected": 0.27541155237618664
+  },
+  {
+    "id": "duplicate-contributes-zero-and-keeps-rank-three-discount",
+    "evidence": ["Controls", "Validation"],
+    "grades": {"Controls": 2, "Validation": 1},
+    "ranked": ["Controls", "Controls", "Validation"],
+    "expected": 0.9639404333166532
+  },
+  {
+    "id": "ideal-ranking-truncates-after-three-judgments",
+    "evidence": ["Controls", "Validation", "Hardening", "Overview"],
+    "grades": {"Controls": 2, "Validation": 2, "Hardening": 1, "Overview": 1},
+    "ranked": ["Controls", "Overview", "Validation", "Hardening"],
+    "expected": 0.9514426589871553
+  },
+  {
+    "id": "rank-four-is-outside-the-cutoff",
+    "evidence": ["Controls"],
+    "grades": {"Controls": 2},
+    "ranked": ["Overview", "Examples", "Validation", "Controls"],
+    "expected": 0.0
+  },
+  {
+    "id": "unsupported-question-has-no-ideal-ranking",
+    "evidence": [],
+    "ranked": ["Controls"],
+    "expected": null
+  }
+]

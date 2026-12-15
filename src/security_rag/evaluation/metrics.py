@@ -1,5 +1,8 @@
 """Score ranked child chunks against section-level evidence judgments."""
 
+from collections.abc import Iterable
+from math import log2
+
 from security_rag.core.application.ports import Candidate
 from security_rag.core.application.search import RESULT_LIMIT
 from security_rag.core.domain.lexical import identifiers, lexical_text
@@ -11,8 +14,13 @@ RETRIEVAL_METRICS = (
     "precision_at_3",
     "hit_rate_at_3",
     "mrr_at_3",
+    "ndcg_at_3",
     "exact_code_hit_at_3",
 )
+
+
+def _dcg(grades: Iterable[int]) -> float:
+    return sum((2**grade - 1) / log2(rank + 1) for rank, grade in enumerate(grades, 1))
 
 
 def retrieval_metrics(
@@ -33,6 +41,9 @@ def retrieval_metrics(
     reciprocal_rank = next(
         (1 / rank for rank, sections in enumerate(ranked_sections, 1) if sections), 0.0
     )
+    grades = [label.grade for label in question.evidence]
+    ideal_dcg = _dcg(sorted(grades, reverse=True)[:RESULT_LIMIT])
+    dcg = _dcg(max((grades[i] for i in sections), default=0) for sections in new_sections)
     return {
         "candidate_recall": len(candidate_sections) / count if count else None,
         "recall_at_3": len(found) / count if count else None,
@@ -41,6 +52,7 @@ def retrieval_metrics(
         else None,
         "hit_rate_at_3": float(bool(found)) if count else None,
         "mrr_at_3": reciprocal_rank if count else None,
+        "ndcg_at_3": dcg / ideal_dcg if ideal_dcg else None,
         "exact_code_hit_at_3": float(
             any(
                 sections and question.exact_code in identifiers(lexical_text(hit.child))

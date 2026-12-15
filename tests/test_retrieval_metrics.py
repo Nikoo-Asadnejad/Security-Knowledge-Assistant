@@ -19,7 +19,7 @@ def metric_cases(metric):
 
 @pytest.fixture
 def score_case(tokenizer, make_document):
-    headings = ("Controls", "Validation", "Overview", "Examples")
+    headings = ("Controls", "Validation", "Overview", "Examples", "Hardening")
     document = make_document("".join(f"### {heading}\nFixture text.\n\n" for heading in headings))
     chunks = MarkdownChunker(tokenizer).chunk(document)
     children = {child.heading_path[-1]: child for child in chunks.children}
@@ -27,7 +27,10 @@ def score_case(tokenizer, make_document):
     def score(case):
         evidence = [
             Evidence(
-                file_name=children[name].file_name, heading_path=(name,), quote="Fixture text."
+                file_name=children[name].file_name,
+                heading_path=(name,),
+                quote="Fixture text.",
+                grade=case.get("grades", {}).get(name, 1),
             )
             for name in case["evidence"]
         ]
@@ -64,6 +67,15 @@ def test_hit_rate_at_3(case, score_case):
 @pytest.mark.parametrize("case", metric_cases("mrr_at_3"))
 def test_reciprocal_rank_at_3(case, score_case):
     assert score_case(case)["mrr_at_3"] == case["expected"]
+
+
+@pytest.mark.parametrize("case", metric_cases("ndcg_at_3"))
+def test_ndcg_at_3(case, score_case):
+    score = score_case(case)["ndcg_at_3"]
+    if case["expected"] is None:
+        assert score is None
+    else:
+        assert score == pytest.approx(case["expected"])
 
 
 @pytest.mark.parametrize(("metric", "expected"), [("hit_rate_at_3", 0.5), ("mrr_at_3", 11 / 24)])

@@ -11,7 +11,7 @@ from security_rag.core.application.ports import Candidate, SearchFilters
 from security_rag.core.domain.lexical import lexical_text
 from security_rag.core.domain.revisions import document_revision
 from security_rag.core.domain.vectors import SparseVector
-from security_rag.evaluation.dataset import Dataset, Question, load_dataset
+from security_rag.evaluation.dataset import Dataset, Evidence, Question, dataset_hash, load_dataset
 from security_rag.evaluation.runner import evaluate, retrieval_metrics
 from security_rag.infrastructure.markdown_chunker import MarkdownChunker
 from security_rag.infrastructure.persistence.qdrant import QdrantStore
@@ -50,6 +50,7 @@ def test_metrics_count_sections_once_and_observe_rank(tokenizer, make_document):
         "precision_at_3": 1 / 3,
         "hit_rate_at_3": 1,
         "mrr_at_3": 0.5,
+        "ndcg_at_3": pytest.approx(0.6309297535714575),
         "exact_code_hit_at_3": 1,
     }
     assert retrieval_metrics(q, [relevant], [other])["recall_at_3"] == 0
@@ -137,6 +138,27 @@ def test_labeled_local_corpus_if_present():
     if not Path("data/owasp/LLM01_PromptInjection.md").is_file():
         pytest.skip("Downloaded OWASP corpus is optional")
     assert len(load_dataset(Path("evaluation/questions.json"), Path("data/owasp")).questions) == 20
+
+
+@pytest.mark.parametrize("grade", [0, 3, -1, True, "2", 1.5])
+def test_evidence_rejects_invalid_grades(grade):
+    with pytest.raises(ValueError, match="grade"):
+        Evidence(file_name="file.md", heading_path=("Controls",), quote="Use controls", grade=grade)
+
+
+def test_dataset_hash_keeps_legacy_labels_and_includes_explicit_grades():
+    import hashlib
+
+    raw = json.loads(Path("evaluation/questions.json").read_text())
+    for row in raw["questions"]:
+        for label in row["evidence"]:
+            label.pop("grade", None)
+    legacy_hash = hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest()
+    legacy = Dataset.model_validate(raw)
+    assert legacy.questions[0].evidence[0].grade == 1
+    assert dataset_hash(legacy) == legacy_hash
+    raw["questions"][0]["evidence"][0]["grade"] = 2
+    assert dataset_hash(Dataset.model_validate(raw)) != legacy_hash
 
 
 def test_evaluate_cli_validates_without_loading_models(monkeypatch, capsys):

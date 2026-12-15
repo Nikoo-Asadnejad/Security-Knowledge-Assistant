@@ -16,6 +16,7 @@ class Evidence(BaseModel):
     file_name: str
     heading_path: tuple[str, ...] = Field(min_length=1)
     quote: str = Field(min_length=1)
+    grade: int = Field(default=1, ge=1, le=2, strict=True)
 
     def matches(self, child: ChildChunk) -> bool:
         return (
@@ -99,4 +100,10 @@ def load_dataset(path: Path, data_dir: Path) -> Dataset:
 
 
 def dataset_hash(dataset: Dataset) -> str:
-    return hashlib.sha256(json.dumps(dataset.model_dump(), sort_keys=True).encode()).hexdigest()
+    data = dataset.model_dump()
+    for row, question in zip(data["questions"], dataset.questions, strict=True):
+        for label, evidence in zip(row["evidence"], question.evidence, strict=True):
+            if "grade" not in evidence.model_fields_set:
+                # Preserve the digest of historical datasets without explicit grades.
+                del label["grade"]
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
