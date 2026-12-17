@@ -10,7 +10,7 @@ The application answers questions about LLM vulnerabilities, security risks, att
 
 Keep the project small, modular, maintainable, and suitable for running locally.
 The current ingestion scope is initial indexing with both vectors. Document updates,
-replacement, and incremental processing belong to Phase 8, with design discussed first.
+replacement, and incremental processing belong to Phase 20, with design discussed first.
 
 ## 2. Technology Stack
 
@@ -235,7 +235,7 @@ At query time, fetch only the parents referenced by the final reranked children,
 - Store the complete parent record from Section 4 in `parent_chunks`, with `id` as a UUID primary key. Include original text, heading and source metadata, Markdown rendering fields, and revision hashes so context can be rendered without rereading source files.
 - Index `(document_id, document_hash, chunking_config_hash)` for revision checks and cleanup. Use the primary key for batched parent lookups.
 - Store ingestion state in `document_ingestions`, keyed by document ID and revision hashes. Record processing/completed status and expected parent/child counts so partially written documents are not marked complete.
-- Parent IDs are immutable revision-specific identifiers. The chunker derives IDs from source/configuration hashes; operational handling of changed input is deferred to Phase 8. Repeated identical input upserts the same IDs.
+- Parent IDs are immutable revision-specific identifiers. The chunker derives IDs from source/configuration hashes; operational handling of changed input is deferred to Phase 20. Repeated identical input upserts the same IDs.
 - Qdrant's `parent_id` is an application-enforced reference to PostgreSQL; a database foreign key cannot enforce it across the two stores.
 
 ### Qdrant child storage
@@ -301,7 +301,7 @@ Use the deterministic parent and child UUID rules from Section 4. The Qdrant poi
 - Do not check existing sparse vectors to select a repair path or skip encoding. Repeated identical input regenerates both representations and upserts deterministic IDs.
 - Verify stored parent records, child payloads, vector validity, and expected IDs before marking ingestion complete.
 - Keep incomplete processing state if encoding, persistence, or verification fails. A repeated initial run writes both vectors again.
-- Reject changed documents or chunking/sparse configuration instead of mixing revisions or deleting existing data. Document updates and cleanup require the separate Phase 8 design.
+- Reject changed documents or chunking/sparse configuration instead of mixing revisions or deleting existing data. Document updates and cleanup require the separate Phase 20 design.
 - Never resolve children to a different parent revision. PostgreSQL and Qdrant do not share a transaction.
 - Retain the already-applied schema migrations and persisted sparse configuration. Their historical schema does not require keeping the removed backfill runtime.
 
@@ -350,9 +350,9 @@ Apply these project defaults and checks:
 - Test actual emitted tokens for `LLM01`, `CWE-79`, `CVE-2026-12345`, `ERR_CONNECTION_RESET`, and `0x80070005`. These are tokenizer fixtures, not claims that every code occurs in OWASP. Preserve digits, and explicitly configure and test the token-length limit so long identifiers are not silently discarded.
 - For recognized punctuated codes, add one deterministic alphanumeric alias before BM25 encoding on both documents and queries so the complete code can contribute a single term. Preserve the canonical original identifier in `identifiers`; aliases and hashed terms can collide and are not an exact-match guarantee. Keep extraction rules bounded to the supported code patterns rather than building a general code parser.
 - BM25 is ranked term matching, not substring, phrase, or Boolean equality search. Create keyword payload indexes for `document_id` and `identifiers`. When a caller explicitly requires an exact identifier, use an exact payload filter on both retrieval branches. Do not hard-filter ordinary questions merely because they mention a code; they may seek related guidance. No separate full-text engine is required.
-- Start with BM25 `k=1.2` and `b=0.75`. Measure average lexical child length using the selected analyzer before initial indexing and freeze it as `avg_len`. FastEmbed's default `256` is a constant, not an automatically computed corpus average. Reuse the frozen value for repeated initial ingestion. Changes to that configuration are deferred to Phase 8. Qdrant updates IDF as points change, so corpus updates alone do not require rebuilding all vectors for IDF.
+- Start with BM25 `k=1.2` and `b=0.75`. Measure average lexical child length using the selected analyzer before initial indexing and freeze it as `avg_len`. FastEmbed's default `256` is a constant, not an automatically computed corpus average. Reuse the frozen value for repeated initial ingestion. Changes to that configuration are deferred to Phase 20. Qdrant updates IDF as points change, so corpus updates alone do not require rebuilding all vectors for IDF.
 - Hash the sparse model/library version, preprocessing and identifier rules, language/stemming/stopword settings, token limit, lexical-input format, BM25 parameters, and frozen `avg_len` into `sparse_config_hash`. Validate equal index/value lengths, unique nonnegative term indices, finite positive weights, and expected nonempty vectors before writes. Treat a child with no lexical terms as an explicit ingestion failure to resolve, rather than marking it ready.
-- Reuse one sparse encoder per process and process bounded batches with the API stopped. Generate both vectors for every child write, then verify stored vector validity, payloads, and parent references before marking the document complete. Keep update and repair policies for Phase 8.
+- Reuse one sparse encoder per process and process bounded batches with the API stopped. Generate both vectors for every child write, then verify stored vector validity, payloads, and parent references before marking the document complete. Keep update and repair policies for Phase 20.
 
 Qdrant's current guidance recommends payload full-text BM25 scoring when available; that feature requires v1.20.0, beyond this project's pinned v1.19.2. The selected sparse-vector route meets the requirement to store a sparse vector on every point and fits the existing local FastEmbed setup. A text payload filter alone on this version does not provide ranked BM25. See [Qdrant text indexing and BM25 version requirements](https://qdrant.tech/documentation/manage-data/indexing/#bm25-scoring) and [sparse-vector BM25 guidance](https://qdrant.tech/documentation/search/text-search/sparse-vector-search/).
 
@@ -678,10 +678,10 @@ Avoid unnecessary layers, patterns, and abstractions.
 - Create the Qdrant collection.
 - Store child vectors, text, parent IDs, and source/revision metadata in Qdrant.
 - Implement deterministic point IDs.
-- Implement initial ingestion with persisted parent-reference validation, deterministic writes, and completion tracking. Defer incremental changes and obsolete-record cleanup to Phase 8.
+- Implement initial ingestion with persisted parent-reference validation, deterministic writes, and completion tracking. Defer incremental changes and obsolete-record cleanup to Phase 20.
 - Verify PostgreSQL parent records, Qdrant payloads, and persistence across application restarts.
 
-**Acceptance:** All ten OWASP documents have parents persisted in PostgreSQL and searchable children indexed in Qdrant without duplicates or dangling parent references. Stored child points contain parent IDs, titles, filenames, hashes, and source links. Matching parents can be fetched in a batch after an application restart without source reconstruction or loading all parents into memory. Repeated identical input regenerates both vectors using the same IDs. Changed-input processing is deferred to Phase 8; initial failures never mark partial writes complete.
+**Acceptance:** All ten OWASP documents have parents persisted in PostgreSQL and searchable children indexed in Qdrant without duplicates or dangling parent references. Stored child points contain parent IDs, titles, filenames, hashes, and source links. Matching parents can be fetched in a batch after an application restart without source reconstruction or loading all parents into memory. Repeated identical input regenerates both vectors using the same IDs. Changed-input processing is deferred to Phase 20; initial failures never mark partial writes complete.
 
 ### Phase 4 — Initial dense and BM25 sparse indexing
 
@@ -692,7 +692,7 @@ Avoid unnecessary layers, patterns, and abstractions.
 - Require dense and sparse inputs at the vector-store boundary; do not retain optional dense-only writes, sparse-existence branches, or backfill commands.
 - Add keyword indexes for `document_id` and `identifiers`.
 - Validate stored records after writing, preserve parent links, and verify initial ingestion and deterministic repeated runs against the real stores.
-- Retain existing applied migrations and stored data. Defer source/configuration updates and obsolete-parent/child cleanup to Phase 8.
+- Retain existing applied migrations and stored data. Defer source/configuration updates and obsolete-parent/child cleanup to Phase 20.
 
 **Acceptance:** An initial run stores both vectors for every child, with matching
 parent records in PostgreSQL. Repeated identical input executes the same complete
@@ -794,7 +794,115 @@ If no configuration improves on hybrid-only retrieval, record that finding and
 recommend the simpler ranking policy rather than claim success. Any resulting
 production-default change requires its own implementation, tests and documentation.
 
-### Phase 8 — Document updates and lifecycle (design discussion required)
+### Fine-tuning phase sequence — Phases 8–19
+
+**Status: planned; no training has started.** These phases precede the separately
+planned Phase 20 lifecycle work. Full protocols and references are in the
+[fine-tuning experiment plan](fine-tuning-experiment-plan.md).
+
+Phases 9–14 specify distinct behaviors, datasets and checks. They feed one combined
+evidence-based SFT run per method in Phase 16; they are not six successive adapter
+training runs. This avoids unnecessary complexity and order-dependent forgetting.
+Phase 15 establishes confidence evaluation before training; its diagnostics repeat
+during Phases 16–17. Explicit confidence training is not part of this initial plan.
+
+### Phase 8 — Model, data splits, and baseline
+
+**Status: planned.**
+
+Select hardware, one instruction-model revision and the training backend. Resolve draft evidence errors, freeze source/fact-group splits and retrieval snapshots, and evaluate the base model with and without RAG.
+
+**Acceptance:** Pinned run manifest, reviewed train/validation/calibration/test boundaries, and baseline answer/error/cost measurements.
+
+### Phase 9 — Evidence sufficiency checking
+
+**Status: planned.**
+
+Prepare and review examples distinguishing sufficient, partial, irrelevant and conflicting evidence. Check whether every required fact can be supported. Define qualified-answer versus refusal behavior for conflicts. This is a training objective and diagnostic set; it does not require adding a separate classifier to production.
+
+**Acceptance:** Frozen evidence-sufficiency labels and diagnostic cases, including false-positive sufficiency and missed sufficient evidence.
+
+### Phase 10 — Grounded response correctness and completeness
+
+**Status: planned.**
+
+Prepare ideal responses that answer the actual question, cover required facts, preserve security distinctions, and avoid unsupported additions. Include multi-passage synthesis. Define a review rubric for correctness, completeness and relevance.
+
+**Acceptance:** Reviewed positive targets and per-answer fact-coverage rubric; verbosity alone earns no credit.
+
+### Phase 11 — Citation accuracy and claim support
+
+**Status: planned.**
+
+Align substantive claims to supplied source labels. Vary passage order and labels. Test both valid label/provenance and whether the cited text actually supports the claim; these are different checks.
+
+**Acceptance:** Citation-label validity, supported-claim rate and citation coverage can be scored independently. No citations are invented for no-context domain answers.
+
+### Phase 12 — Abstention and answerability
+
+**Status: planned.**
+
+Add unsupported, partially answerable, out-of-scope and false-premise examples alongside answerable ones. Define evidence-policy abstention separately from learned-knowledge error avoidance. Preserve valid answers rather than rewarding blanket refusal.
+
+**Acceptance:** Correct/unnecessary abstention, unsupported answer rates, coverage and answer accuracy have frozen definitions and denominators; failures never count as refusals.
+
+### Phase 13 — Distractors, conflicts, and instruction robustness
+
+**Status: planned.**
+
+Add controlled irrelevant passages, reordered evidence, contradictory passages and prompt-injection attempts inside references. Teach the model to treat references as data and follow the system evidence policy. Keep related perturbations in one data split.
+
+**Acceptance:** Reviewed stress-test targets and per-condition correctness/support/abstention results; this is a bounded diagnostic suite, not a security guarantee.
+
+### Phase 14 — Response contract and training-data readiness
+
+**Status: planned.**
+
+Serialize the preceding objectives into the existing answer/insufficient_evidence JSON contract. Validate schema, chat templates, assistant-only loss masks, source attribution and token budgets. Do not silently truncate required evidence or target answers.
+
+**Acceptance:** A reviewed combined SFT dataset and tokenized smoke batch with correct masks, sufficient sequence budgets and no split leakage.
+
+### Phase 15 — Confidence measurement and calibration baseline
+
+**Status: planned.**
+
+Implement the separate fixed confidence probe and source-based scoring protocol described in the experiment plan. Establish raw confidence, correctness/support judgments, Brier score, reliability diagrams and risk–coverage measurements before training. Reserve calibration data for later fitting.
+
+**Acceptance:** Repeatable baseline diagnostics and checkpoint-evaluation schedule. No arbitrary confidence targets, production confidence field or assumption that higher confidence is better.
+
+### Phase 16 — Evidence-based LoRA and QLoRA training
+
+**Status: planned.**
+
+Run a smoke test, then matched independent LoRA and QLoRA tracks using the combined evidence dataset. Evaluate all preceding behaviors and confidence at scheduled checkpoints. Select on validation results and preserve E-L/E-Q immutably.
+
+**Acceptance:** Restorable evidence-only adapters, lineage/config/data hashes, checkpoint curves, resource costs and comparison with base + RAG, including regressions.
+
+### Phase 17 — Branch checkpoints and train domain knowledge
+
+**Status: planned.**
+
+Copy each selected evidence adapter and continue domain question–answer SFT without retrieved context, preserving originals. Reset stage-two optimizer/scheduler state. Monitor retained evidence skills, abstention and confidence throughout. Evidence replay is a separately labeled remedy if validation shows forgetting.
+
+**Acceptance:** ED-L/ED-Q artifacts with parent lineage and evidence-versus-domain checkpoint comparisons. Raw-text continued pretraining remains outside this initial recipe.
+
+### Phase 18 — Final system comparison and calibrated abstention
+
+**Status: planned.**
+
+Compare base, base + RAG, evidence-only tuned + RAG, evidence-and-domain tuned without retrieval, and the same domain model + RAG. Fit any confidence calibration and thresholds on calibration data after checkpoint selection; freeze decisions before final testing.
+
+**Acceptance:** Held-out results for correctness, support, response validity, abstention, raw/calibrated confidence, matched-coverage accuracy, latency and memory, with counts and grouped uncertainty.
+
+### Phase 19 — Export, deployment verification, and recommendation
+
+**Status: planned.**
+
+Export selected artifacts and verify tokenizer/template/adapter compatibility at deployed precision. Repeat acceptance diagnostics after conversion. Publish the evidence, costs, limitations and recommended configuration; do not change production defaults solely on confidence or JSON improvements.
+
+**Acceptance:** Reproducible artifact references and final report. Model weights stay outside Git; training completion is distinct from deployment and verified production behavior.
+
+### Phase 20 — Document updates and lifecycle (design discussion required)
 
 **Status: planned; discuss the update flow before implementation.**
 
@@ -822,8 +930,8 @@ conversation. The initial-ingestion path currently rejects changed input.
 - Verify parent lookup after restarting the application without local source reconstruction or loading the complete parent corpus.
 - Test repeated headings, code-fence heading lookalikes, source ranges, and complete embedding-input token limits.
 - Test hashing and deterministic identifiers.
-- Test that repeated identical input encodes both vectors without duplicate IDs, and changed input is rejected until Phase 8.
-- Test failed parent transactions, interrupted initial child writes, and completion only after both stores are consistent. Update/cleanup tests will follow the Phase 8 design.
+- Test that repeated identical input encodes both vectors without duplicate IDs, and changed input is rejected until Phase 20.
+- Test failed parent transactions, interrupted initial child writes, and completion only after both stores are consistent. Update/cleanup tests will follow the Phase 20 design.
 - Test Qdrant retrieval using an isolated test collection.
 - Test fresh collection creation with both vector spaces, complete dual-vector coverage, parent references, restart persistence, and rejection of unsupported sparse configuration changes.
 - Test document/query lexical preprocessing parity, stable term indices, identifier aliases and exact payload matching, case/punctuation/digit handling, long tokens, nonempty child vectors, invalid indices/weights, and empty lexical questions.
@@ -864,7 +972,7 @@ The project is complete when:
 4. Initial ingestion generates and stores dense and BM25 sparse vectors together for every searchable child.
 5. PostgreSQL durably stores parents and ingestion state; one Qdrant collection stores both child vector representations with versioned sparse configuration and IDF enabled. Parents can be fetched by ID after restart without rebuilding them from local sources or retaining the corpus in memory.
 6. Every child point contains a valid parent ID, document ID, title, filename, source metadata, and hashes.
-7. Repeated identical ingestion writes both vectors on deterministic IDs without duplicates; partial writes are never marked complete. Changed-document replacement and cleanup belong to the separately discussed Phase 8.
+7. Repeated identical ingestion writes both vectors on deterministic IDs without duplicates; partial writes are never marked complete. Changed-document replacement and cleanup belong to the separately discussed Phase 20.
 8. `/search` prefetches up to 20 dense and 20 BM25 child hits, fuses to up to 20 unique candidates with RRF, reranks them with the cross-encoder, and returns the relevant Top-3 children with correctly labeled scores, retrieval mode, and parent IDs. Code/keyword and semantic retrieval are validated separately.
 9. `/ask` deduplicates parent IDs, batch-fetches matching parents from PostgreSQL in retrieval rank order, and generates grounded answers with traceable citations within the generation model's context budget. Missing or mismatched parents use child-text fallback; database outages are reported explicitly.
 10. Retrieval evaluation and tests run successfully.

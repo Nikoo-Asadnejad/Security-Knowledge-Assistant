@@ -364,3 +364,16 @@ Synthetic cases improve controlled coverage but cannot establish real user query
 coverage or eliminate shared generator/judge bias. The four negative cases here
 ask for unavailable private operational facts; they do not cover every form of
 unanswerability, false premise, or adversarial input.
+
+## Planned fine-tuning and confidence comparison
+
+See the [evidence-first experiment plan](../specs/fine-tuning-experiment-plan.md)
+for LoRA/QLoRA checkpoint lineage, evidence versus domain tuning, confidence
+calibration, abstention definitions, and the comparison matrix. These are planned
+extensions, not currently implemented evaluator features.
+
+Keep all existing evaluation batches out of training. `questions-all.json` combines
+batches and must not be used to erase development/held-out separation. Existing
+held-out labels are drafts: source validation on 2026-12-17 failed at `h09`.
+Resolve that evidence reference and validate every batch before experiments;
+passing unit tests does not establish that draft judgments are finalized.
