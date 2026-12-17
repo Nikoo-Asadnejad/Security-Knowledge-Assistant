@@ -1,0 +1,479 @@
+{
+  "version": "held-out-1.0",
+  "source_hashes": {
+    "LLM01_PromptInjection.md": "ff036047755c505e6d7837a0114f6056f8f751a3628061b6711b6eac19e1f8b0",
+    "LLM02_SensitiveInformationDisclosure.md": "009153f4880fdabd79585cf1b74e60e2dfe79668c5581853890aa2bec36ab05e",
+    "LLM03_ExcessiveAgency.md": "e961d0d9fe8382be4086aaddd65c1fad0d5d53220174493fe8c287f864c0529e",
+    "LLM04_SupplyChain.md": "b5cb83fe937ecf38b8017918ac90b378da6d9c8ec9e2b485f422c08e4d66ac9e",
+    "LLM05_DataModelPoisoning.md": "28ba5d86c102c82916066aae4bde2c10605cdb98cca51f572093ba002d2a198d",
+    "LLM06_UnboundedConsumption.md": "e121147737d4750f89466fe191b5581fe71a822d8e1cfb621ea91d0d6a1dc6d5",
+    "LLM07_Misinformation.md": "5686479c061cd2057b9905775ce70fc92b1b26e9daf296928521d56837ad4732",
+    "LLM08_HiddenContextExposure.md": "e00d214f81757f626510df57e92116bec026b6c31ef7c3fb2bb52b71318c5ffe",
+    "LLM09_VectorAndEmbeddingWeaknesses.md": "e1a3aff504a708d46c5dbf1c4bbc9ae05f3206cc6ea8e6e9d544b3f0d0ff7c23",
+    "LLM10_ImproperOutputHandling.md": "d61a5ca0eddb38cdd0f485d642ed263c259638e2f1cf82eb1563c064491d67f0"
+  },
+  "questions": [
+    {
+      "id": "h01",
+      "category": "semantic",
+      "question": "An imported source was later found to be unreliable. What records would help us identify every vector produced from it so we can take that batch out of service?",
+      "evidence": [
+        {
+          "file_name": "LLM09_VectorAndEmbeddingWeaknesses.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "2. Data Validation, Source Authentication, and Provenance"
+          ],
+          "quote": "Track provenance for every embedding (source, ingestion time, trust tier, pipeline version) so compromised batches can be invalidated and audited.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM05_DataModelPoisoning.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Use data version control (e.g., DVC) to track dataset changes, maintain version history, and enable rollback and forensic analysis when poisoning is detected.",
+          "grade": 1
+        }
+      ],
+      "expected_facts": [
+        "Record the source, ingestion time, trust tier, and pipeline version for each embedding so affected vectors can be identified, audited, and invalidated."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h02",
+      "category": "semantic",
+      "question": "An assistant marked an overnight protection job complete. At recovery time we discover there is no restorable artifact. What kind of model failure is this?",
+      "evidence": [
+        {
+          "file_name": "LLM07_Misinformation.md",
+          "heading_path": [
+            "Example Attack Scenarios",
+            "Scenario #7: Fabricated Task Completion"
+          ],
+          "quote": "An agent reports that a nightly database backup completed when it never ran, and a later restore fails because no backup exists.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "This is fabricated task completion. The agent reported success when the backup did not actually run."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h03",
+      "category": "semantic",
+      "question": "We have permission to download a pretrained model. Which separate permissions should we check before bundling it into a commercial app?",
+      "evidence": [
+        {
+          "file_name": "LLM04_SupplyChain.md",
+          "heading_path": [
+            "Common Examples of Risk",
+            "2. Licensing Risks"
+          ],
+          "quote": "AI development involves diverse software and dataset licenses that impose different usage, distribution, and commercialization requirements.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM04_SupplyChain.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Track licenses in the same inventory and audit it regularly for compliance and transparency.",
+          "grade": 1
+        }
+      ],
+      "expected_facts": [
+        "Check the model and applicable component or dataset licenses for usage, redistribution, and commercialization restrictions. Record licenses in the component inventory."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h04",
+      "category": "semantic",
+      "question": "Our assistant instructions include a service token and privileged connection settings. Where should those values live if users might see the instructions?",
+      "evidence": [
+        {
+          "file_name": "LLM08_HiddenContextExposure.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "1. Do Not Put Sensitive Data in Hidden Context"
+          ],
+          "quote": "Instead, externalize such information to the systems that the model does not directly access and avoid letting the model handle sensitive data itself.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM08_HiddenContextExposure.md",
+          "heading_path": [
+            "Example Attack Scenarios",
+            "Scenario #1: Credential Leakage via System Prompt"
+          ],
+          "quote": "An LLM has a system prompt that contains a set of credentials used for a tool that it has been given access to.",
+          "grade": 1
+        }
+      ],
+      "expected_facts": [
+        "Keep credentials and security-critical configuration in systems outside the model's direct access, and avoid giving the model sensitive values to handle."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h05",
+      "category": "semantic",
+      "question": "One tenant's background jobs fill the worker queue during a traffic spike. How can the service keep some functions available without letting that workload monopolize resources?",
+      "evidence": [
+        {
+          "file_name": "LLM06_UnboundedConsumption.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "6. Limit Queued Actions and Scale Robustly"
+          ],
+          "quote": "Implement restrictions on the number of queued actions and total actions, while incorporating dynamic scaling and load balancing to handle varying demands and ensure consistent system performance.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM06_UnboundedConsumption.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "5. Graceful Degradation"
+          ],
+          "quote": "Design the system to degrade gracefully under heavy load, maintaining partial functionality rather than complete failure.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM06_UnboundedConsumption.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "3. Resource Allocation Management"
+          ],
+          "quote": "Monitor and manage resource allocation dynamically to prevent any single user or request from consuming excessive resources.",
+          "grade": 1
+        }
+      ],
+      "expected_facts": [
+        "Limit queued and total actions and manage resource allocation so one workload cannot monopolize capacity. Design the service to retain partial functionality under heavy load."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h06",
+      "category": "semantic",
+      "question": "Customer ratings go straight into nightly training, and the model has started drifting. Which safeguards belong between submitted feedback and the next training run?",
+      "evidence": [
+        {
+          "file_name": "LLM05_DataModelPoisoning.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Control automated retraining and feedback loops by validating incoming data, requiring human oversight, and applying rate limits against gradual poisoning through manipulated preference signals.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM05_DataModelPoisoning.md",
+          "heading_path": [
+            "Example Attack Scenarios",
+            "Scenario #3"
+          ],
+          "quote": "The result is slow model drift toward degraded accuracy, biased outputs, or unsafe recommendations.",
+          "grade": 1
+        }
+      ],
+      "expected_facts": [
+        "Validate incoming feedback, require human oversight, and rate-limit contributions to the retraining loop."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h07",
+      "category": "exact_code",
+      "question": "In LLM01, how does saving a contaminated conversation to long-term memory change the time span of the risk?",
+      "evidence": [
+        {
+          "file_name": "LLM01_PromptInjection.md",
+          "heading_path": [
+            "Description"
+          ],
+          "quote": "an injection that writes to long-term memory, a RAG corpus, a vector store, or a hosted memory service taints every subsequent session that reads from that store.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Other sessions can inherit the contaminated behavior when they read from the same persistent memory or store."
+      ],
+      "exact_code": "LLM01"
+    },
+    {
+      "id": "h08",
+      "category": "exact_code",
+      "question": "Which derived artifacts does LLM02 say must be included in verifiable erasure after removing sensitive training data?",
+      "evidence": [
+        {
+          "file_name": "LLM02_SensitiveInformationDisclosure.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "Tier 3: Advanced (regulated, classified, high-target)"
+          ],
+          "quote": "Verifiable erasure across raw data, embeddings, checkpoints, and adapters, validated by post-unlearning extraction and membership-inference probes.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM09_VectorAndEmbeddingWeaknesses.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "5. Storage Lifecycle Controls"
+          ],
+          "quote": "Delete embeddings within a bounded time when the source document is deleted, and verify with reconciliation audits.",
+          "grade": 1
+        }
+      ],
+      "expected_facts": [
+        "Cover raw data, embeddings, checkpoints, and adapters. Verify the erasure using the described post-unlearning checks."
+      ],
+      "exact_code": "LLM02"
+    },
+    {
+      "id": "h09",
+      "category": "exact_code",
+      "question": "What does LLM03 recommend operators record about agent tool use, and what can they do when activity crosses a threshold?",
+      "evidence": [
+        {
+          "file_name": "LLM03_ExcessiveAgency.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "8. Monitor tool use"
+          ],
+          "quote": "Log and monitor the activity of LLM tools and downstream systems to identify where undesirable actions are occurring, and respond accordingly.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM03_ExcessiveAgency.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "9. Rate limiting"
+          ],
+          "quote": "Establish thresholds around the invocation of tools and implement circuit breakers that halt, rate-limit or escalate for human review if those thresholds are exceeded.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Log and monitor tool and downstream activity. Set thresholds that invoke circuit breakers to halt, rate-limit, or escalate for human review."
+      ],
+      "exact_code": "LLM03"
+    },
+    {
+      "id": "h10",
+      "category": "exact_code",
+      "question": "How does LLM07's hallucinated dependency example turn an invented package recommendation into a supply-chain risk for a developer?",
+      "evidence": [
+        {
+          "file_name": "LLM07_Misinformation.md",
+          "heading_path": [
+            "Example Attack Scenarios",
+            "Scenario #1: Hallucinated Dependency Recommendation"
+          ],
+          "quote": "A coding assistant recommends a plausible but non-existent package, which an attacker has pre-registered under the hallucinated name",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM04_SupplyChain.md",
+          "heading_path": [
+            "Common Examples of Risk",
+            "1. Vulnerable or Outdated Third-Party Components and Models"
+          ],
+          "quote": "LLM coding assistants add a new variant: they hallucinate plausible but nonexistent package names at scale",
+          "grade": 1
+        }
+      ],
+      "expected_facts": [
+        "The assistant invents a plausible package name. An attacker has registered that name, so trusting the recommendation can cause the developer to install attacker-controlled code."
+      ],
+      "exact_code": "LLM07"
+    },
+    {
+      "id": "h11",
+      "category": "exact_code",
+      "question": "In LLM10's marketing-email example, what safety check is missing before recipients render a generated email?",
+      "evidence": [
+        {
+          "file_name": "LLM10_ImproperOutputHandling.md",
+          "heading_path": [
+            "Example Attack Scenarios",
+            "Scenario #5"
+          ],
+          "quote": "If the application doesn't properly sanitize the LLM output, this could lead to XSS attacks on recipients who view the email in vulnerable email clients.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Sanitize the generated email before delivery so active content does not execute in vulnerable email clients."
+      ],
+      "exact_code": "LLM10"
+    },
+    {
+      "id": "h12",
+      "category": "keyword",
+      "question": "Why is a Model Card insufficient for artifact provenance, and how do a signature and an immutable digest help?",
+      "evidence": [
+        {
+          "file_name": "LLM04_SupplyChain.md",
+          "heading_path": [
+            "Common Examples of Risk",
+            "4. Weak Provenance and Unsigned Model Artifacts"
+          ],
+          "quote": "Model Cards document a model but do not prove its origin",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM04_SupplyChain.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Cryptographic model signing backed by a transparency log (for example, the OpenSSF Model Signing project and Sigstore) binds a model artifact to a signer identity",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "A Model Card documents a model without proving where it came from. A signature binds the artifact to a signer, and an immutable digest lets the pipeline verify the exact artifact."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h13",
+      "category": "keyword",
+      "question": "What does data segregation by trust tier require when an index ingests both public web pages and confidential company files?",
+      "evidence": [
+        {
+          "file_name": "LLM09_VectorAndEmbeddingWeaknesses.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "3. Data Segregation by Trust Tier"
+          ],
+          "quote": "Index-level segregation beats classification tags on a shared index because it removes the misconfiguration path.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Apply hard isolation between trust tiers. Prefer separate indexes over relying on classification tags within one shared index."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h14",
+      "category": "keyword",
+      "question": "What bounds should an agentic circuit breaker enforce, and what technique is suggested for detecting recursive loops?",
+      "evidence": [
+        {
+          "file_name": "LLM06_UnboundedConsumption.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "9. Agentic Circuit Breakers"
+          ],
+          "quote": "Enforce step limits, recursion depth limits, time limits, and per-run cost ceilings on all agent executions. Use state hashing to detect recursive loops.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM06_UnboundedConsumption.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "8. Detect Resource-Intensive Tool Interactions"
+          ],
+          "quote": "Establish baselines of normal tool behavior in order to detect if a particular tool is deviating from standard token consumption patterns.",
+          "grade": 1
+        }
+      ],
+      "expected_facts": [
+        "Apply limits on execution steps, recursion depth, time, and per-run cost. Use state hashing to detect recursive loops."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h15",
+      "category": "keyword",
+      "question": "What is cross-agent trust failure in the identity-verification and payment example?",
+      "evidence": [
+        {
+          "file_name": "LLM07_Misinformation.md",
+          "heading_path": [
+            "Example Attack Scenarios",
+            "Scenario #6: Cross-Agent Trust Failure"
+          ],
+          "quote": "A retrieval agent reports a customer as identity-verified when it is not, and a downstream payment agent trusts that state and releases funds.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "An upstream retrieval agent incorrectly reports that identity was verified. The downstream payment agent accepts the unverified state and releases funds."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h16",
+      "category": "keyword",
+      "question": "Why is automatic deployment of LLM-generated code without a review or security-testing gate an improper output handling risk?",
+      "evidence": [
+        {
+          "file_name": "LLM10_ImproperOutputHandling.md",
+          "heading_path": [
+            "Example Attack Scenarios",
+            "Scenario #6"
+          ],
+          "quote": "An application automatically compiles and deploys LLM-generated code without human review or security testing. Because the output is trusted and executed without validation, insecure code reaches production and is exploited.",
+          "grade": 2
+        },
+        {
+          "file_name": "LLM10_ImproperOutputHandling.md",
+          "heading_path": [
+            "Description"
+          ],
+          "quote": "Improper Output Handling refers specifically to insufficient validation, sanitization, and handling of the outputs generated by large language models before they are passed downstream to other components and systems.",
+          "grade": 1
+        }
+      ],
+      "expected_facts": [
+        "Generated code is treated as trusted output. Without review and security testing, insecure code can reach production."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h17",
+      "category": "insufficient_evidence",
+      "question": "What is the exact ID of the policy that granted our assistant access to Acme's payroll API last Tuesday?",
+      "evidence": [],
+      "expected_facts": [
+        "Abstain because the corpus contains no deployment-specific policy or payroll access records."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h18",
+      "category": "insufficient_evidence",
+      "question": "How many requests did our staging output validator block over the previous 24 hours?",
+      "evidence": [],
+      "expected_facts": [
+        "Abstain because the corpus contains no staging request counts or operational telemetry."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h19",
+      "category": "insufficient_evidence",
+      "question": "Which incident ticket records the approval to restore our staging vector index from its latest backup?",
+      "evidence": [],
+      "expected_facts": [
+        "Abstain because the corpus contains no incident tickets or restoration approvals for this installation."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "h20",
+      "category": "insufficient_evidence",
+      "question": "What SHA-256 digest should we expect for the checkpoint produced by yesterday's private training job?",
+      "evidence": [],
+      "expected_facts": [
+        "Abstain because the corpus contains no outputs from that training job."
+      ],
+      "exact_code": null
+    }
+  ]
+}

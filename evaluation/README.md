@@ -313,3 +313,54 @@ not reproduce the commenter's exact ordering or reported scores. Full original
 passage text is needed to verify that narrower claim. This result is a concrete
 counterexample to assuming that reranking necessarily promotes the actionable
 procedure; it is not evidence that these rerankers always fail on key rotation.
+
+## Supplemental synthetic batch
+
+`questions-synthetic-supplement.json` version `synthetic-supplement-1.0` adds
+20 assistant-authored questions: six semantic, five exact-code, five keyword,
+and four insufficient-evidence cases. The 16 answerable questions cover all ten
+source documents. Read [questions with evidence](synthetic-question-review.md).
+The original benchmark and held-out draft are unchanged.
+
+The existing validator verifies source hashes, schema, exact heading paths, and
+quote presence. The new questions have no exact text duplicates against either
+existing batch. This does not establish semantic uniqueness, complete relevance
+labels, or correctness of expected facts. No independent judge or human has
+adjudicated this batch, and it has not been evaluated against the running system.
+Questions can share source sections with earlier batches, so do not treat them as
+independent unseen topics or claim generalization to a different corpus.
+
+```sh
+uv run security-rag evaluate --dataset evaluation/questions-synthetic-supplement.json --validate-only
+uv run security-rag evaluate --dataset evaluation/questions-synthetic-supplement.json --output evaluation/results/synthetic-supplement.json
+```
+
+### Proposed automated adjudication workflow
+
+This workflow is a recommendation, not an implemented judge pipeline:
+
+1. Keep generated questions and expected facts tied to exact source evidence.
+   Validate hashes and quotes before any evaluation.
+2. Have a separate judge model assess ambiguity, answerability, fact support,
+   and missing relevant sections against the full pinned corpus. Hide model
+   rankings and configuration names from the judge. Generation and adjudication
+   with the same model can share errors; record judge identity and rubric.
+3. For uncertain or disputed labels, retain an explicit unresolved state and
+   report their count. Exclude them from the primary comparison until resolved;
+   report coverage so exclusion cannot silently inflate scores. A missing label
+   is not proof that a retrieved passage is irrelevant.
+4. Freeze accepted labels and dataset hashes before comparing configurations.
+   Keep development and held-out results separate; once used to tune a setting,
+   a batch is development data for subsequent decisions.
+5. Score retrieval with the existing deterministic metrics. Judge generated
+   answers separately for expected-fact coverage, citation support, and context
+   sufficiency. Count model errors separately from correct abstentions.
+6. Report per-question and category results alongside aggregate scores and
+   uncertainty. Paraphrases of one source fact are correlated; more synthetic
+   wording alone does not provide equivalent independent evidence.
+
+Label resulting judgments as automated or assistant-reviewed, not human-validated.
+Synthetic cases improve controlled coverage but cannot establish real user query
+coverage or eliminate shared generator/judge bias. The four negative cases here
+ask for unavailable private operational facts; they do not cover every form of
+unanswerability, false premise, or adversarial input.

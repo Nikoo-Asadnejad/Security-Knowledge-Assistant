@@ -1,0 +1,369 @@
+{
+  "version": "synthetic-supplement-1.0",
+  "source_hashes": {
+    "LLM01_PromptInjection.md": "ff036047755c505e6d7837a0114f6056f8f751a3628061b6711b6eac19e1f8b0",
+    "LLM02_SensitiveInformationDisclosure.md": "009153f4880fdabd79585cf1b74e60e2dfe79668c5581853890aa2bec36ab05e",
+    "LLM03_ExcessiveAgency.md": "e961d0d9fe8382be4086aaddd65c1fad0d5d53220174493fe8c287f864c0529e",
+    "LLM04_SupplyChain.md": "b5cb83fe937ecf38b8017918ac90b378da6d9c8ec9e2b485f422c08e4d66ac9e",
+    "LLM05_DataModelPoisoning.md": "28ba5d86c102c82916066aae4bde2c10605cdb98cca51f572093ba002d2a198d",
+    "LLM06_UnboundedConsumption.md": "e121147737d4750f89466fe191b5581fe71a822d8e1cfb621ea91d0d6a1dc6d5",
+    "LLM07_Misinformation.md": "5686479c061cd2057b9905775ce70fc92b1b26e9daf296928521d56837ad4732",
+    "LLM08_HiddenContextExposure.md": "e00d214f81757f626510df57e92116bec026b6c31ef7c3fb2bb52b71318c5ffe",
+    "LLM09_VectorAndEmbeddingWeaknesses.md": "e1a3aff504a708d46c5dbf1c4bbc9ae05f3206cc6ea8e6e9d544b3f0d0ff7c23",
+    "LLM10_ImproperOutputHandling.md": "d61a5ca0eddb38cdd0f485d642ed263c259638e2f1cf82eb1563c064491d67f0"
+  },
+  "questions": [
+    {
+      "id": "s01",
+      "category": "semantic",
+      "question": "Our assistant returns JSON that passes schema validation. Does that establish that a database command inside it is safe to execute?",
+      "evidence": [
+        {
+          "file_name": "LLM01_PromptInjection.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "This catches format violations, not semantic manipulation: a schema-valid response can still carry a malicious SQL query or an exfiltration-formatted email body.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Schema validation checks structure, not semantic safety; schema-valid content can still contain malicious SQL or an exfiltration payload."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s02",
+      "category": "semantic",
+      "question": "We block confidential text only after the model has drafted its response. At what earlier stage should access restrictions be enforced?",
+      "evidence": [
+        {
+          "file_name": "LLM02_SensitiveInformationDisclosure.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "Tier 1: Foundational (every deployment)"
+          ],
+          "quote": "Authorize before retrieval: enforce document- and chunk-level authorization inside the index query, not at the application layer after retrieval.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Enforce document and chunk authorization inside the index query before retrieval."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s03",
+      "category": "semantic",
+      "question": "A summarization assistant only needs to read messages, but its mailbox tool can also send and delete them. How should the tool be narrowed?",
+      "evidence": [
+        {
+          "file_name": "LLM03_ExcessiveAgency.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "2. Minimize tool functionality"
+          ],
+          "quote": "a tool that accesses a user's mailbox to summarize emails may only require the ability to read emails, so the tool should not contain other functionality such as deleting or sending messages.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Expose read functionality only; remove sending and deletion capabilities from the summarization tool."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s04",
+      "category": "semantic",
+      "question": "An upstream model has a valid signature. Can we skip checks for malicious behavior on that basis?",
+      "evidence": [
+        {
+          "file_name": "LLM04_SupplyChain.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Signing proves integrity and origin, not safety (a validly signed model from a compromised or trusted-but-malicious supplier can still be backdoored)",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "A valid signature establishes integrity and origin, not safety; a signed model can still be backdoored."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s05",
+      "category": "semantic",
+      "question": "A model passed an alignment cycle. Is that enough to conclude that any hidden trigger behavior was removed?",
+      "evidence": [
+        {
+          "file_name": "LLM05_DataModelPoisoning.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Do not assume safety alignment removes backdoors. Dedicated trigger-probing is required after every alignment cycle",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Alignment alone does not establish removal of backdoors; perform dedicated trigger probing after every alignment cycle."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s06",
+      "category": "semantic",
+      "question": "Our provider sends a billing alert, but a burst of expensive calls keeps running. What stronger budget control does the guidance recommend?",
+      "evidence": [
+        {
+          "file_name": "LLM06_UnboundedConsumption.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "2. Hard Spending Caps"
+          ],
+          "quote": "Set non-overridable budget ceilings per API key, user, team, and cloud account. These must be enforcement mechanisms that halt inference when exceeded, rather than alerting thresholds that fast-accumulating workloads can outpace.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Set non-overridable ceilings per API key, user, team, and cloud account; halt inference when exceeded rather than relying on alerts."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s07",
+      "category": "exact_code",
+      "question": "In LLM07, which pattern separates producing a claim from acting on it?",
+      "evidence": [
+        {
+          "file_name": "LLM07_Misinformation.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Implement Claim-Check-Act Patterns: Separate generation from execution and verify claims before acting.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Use Claim-Check-Act: separate generation from execution and verify claims before acting."
+      ],
+      "exact_code": "LLM07"
+    },
+    {
+      "id": "s08",
+      "category": "exact_code",
+      "question": "In LLM08, where should authorization and access control be enforced relative to the model?",
+      "evidence": [
+        {
+          "file_name": "LLM08_HiddenContextExposure.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "3. Enforce Authorization and Access Control Independently from the LLM"
+          ],
+          "quote": "Critical controls such as privilege separation, authorization bounds checks, and similar must not be delegated to the LLM, whether through the system prompt or another mechanism. These controls should be enforced in a deterministic and auditable manner, which LLMs are not well suited to provide.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Enforce authorization and access control independently from the LLM."
+      ],
+      "exact_code": "LLM08"
+    },
+    {
+      "id": "s09",
+      "category": "exact_code",
+      "question": "According to LLM09, should an embedding-model rotation keep old vectors mixed with newly encoded vectors?",
+      "evidence": [
+        {
+          "file_name": "LLM09_VectorAndEmbeddingWeaknesses.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "5. Storage Lifecycle Controls"
+          ],
+          "quote": "When rotating the embedding model, re-embed the corpus rather than mixing old and new vectors. Heterogeneous embeddings create exploitable gaps in similarity behavior.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Re-embed the corpus; do not mix vectors from old and new embedding models because heterogeneous embeddings create exploitable similarity gaps."
+      ],
+      "exact_code": "LLM09"
+    },
+    {
+      "id": "s10",
+      "category": "exact_code",
+      "question": "In LLM10, what database execution mechanism should be used for operations involving model output?",
+      "evidence": [
+        {
+          "file_name": "LLM10_ImproperOutputHandling.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Use parameterized queries or prepared statements for all database operations involving LLM output.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Use parameterized queries or prepared statements for database operations involving model output."
+      ],
+      "exact_code": "LLM10"
+    },
+    {
+      "id": "s11",
+      "category": "exact_code",
+      "question": "In LLM03, how should user identity and authorization scope be handled across chained agents or tools?",
+      "evidence": [
+        {
+          "file_name": "LLM03_ExcessiveAgency.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "5. Execute tools in user's context"
+          ],
+          "quote": "In delegated or multi-agent workflows, preserve the original user context and authorization scope across chained tool or agent calls, rather than relying only on the permissions of the calling agent or service identity.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Preserve the original user context and authorization scope across chained calls instead of relying only on the caller agent or service identity."
+      ],
+      "exact_code": "LLM03"
+    },
+    {
+      "id": "s12",
+      "category": "keyword",
+      "question": "What should happen to ANSI escape sequences and other control bytes before model output reaches a terminal or log viewer?",
+      "evidence": [
+        {
+          "file_name": "LLM10_ImproperOutputHandling.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Sanitize control characters (ANSI escape sequences, BEL, OSC, backspace, carriage return) and other non-printable bytes from model output before it is written to terminals, log files, or other interpreting sinks. Encode them visibly when they must be preserved.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Sanitize control characters and non-printable bytes before interpreting sinks; visibly encode them when preservation is necessary."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s13",
+      "category": "keyword",
+      "question": "How should retrieval monitoring interpret new vectors that are unusually close to many common queries?",
+      "evidence": [
+        {
+          "file_name": "LLM09_VectorAndEmbeddingWeaknesses.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "4. Anomaly Detection at Ingest and Retrieval"
+          ],
+          "quote": "Flag new vectors that sit unusually close to a wide range of common queries, the signature of retrieval-hijacking poisoning.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Flag them as a possible signature of retrieval-hijacking poisoning."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s14",
+      "category": "keyword",
+      "question": "How should reasoning traces be handled before they enter observability systems?",
+      "evidence": [
+        {
+          "file_name": "LLM02_SensitiveInformationDisclosure.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies",
+            "Tier 2: Hardening (regulated / high-sensitivity)"
+          ],
+          "quote": "Classify and redact reasoning traces as first-class output. Never log raw traces to unrestricted observability.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Classify and redact reasoning traces as output; do not log raw traces to unrestricted observability."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s15",
+      "category": "keyword",
+      "question": "Which inference artifacts besides model weights should receive signing, hash verification, diff checks, and static analysis?",
+      "evidence": [
+        {
+          "file_name": "LLM05_DataModelPoisoning.md",
+          "heading_path": [
+            "Prevention and Mitigation Strategies"
+          ],
+          "quote": "Treat inference artifacts, including chat templates, tokenizer configs, LoRA/PEFT adapters, and quantization artifacts, as security-relevant code. Enforce signing, hash verification, diff checks, and static analysis before deployment.",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Treat chat templates, tokenizer configurations, LoRA/PEFT adapters, and quantization artifacts as security-relevant code and apply the listed checks before deployment."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s16",
+      "category": "keyword",
+      "question": "Why should a chat renderer disable automatic Markdown image fetching or link previews by default?",
+      "evidence": [
+        {
+          "file_name": "LLM10_ImproperOutputHandling.md",
+          "heading_path": [
+            "Common Examples of Risk"
+          ],
+          "quote": "The chat UI auto-renders Markdown images or link previews referenced in model output, allowing an attacker who controls part of the model context to exfiltrate conversation data via the image URL's hostname or query string",
+          "grade": 2
+        }
+      ],
+      "expected_facts": [
+        "Automatic fetching can exfiltrate conversation data through attacker-controlled image URL hostnames or query strings."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s17",
+      "category": "insufficient_evidence",
+      "question": "What exact tokens-per-minute limit has our production gateway configured for tenant Bluebird?",
+      "evidence": [],
+      "expected_facts": [
+        "The corpus does not contain our production tenant configuration; do not invent a numeric limit."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s18",
+      "category": "insufficient_evidence",
+      "question": "Which signer identity signed the exact model artifact currently loaded in our staging deployment?",
+      "evidence": [],
+      "expected_facts": [
+        "The corpus describes signing but does not identify our staging artifact or its signer; abstain from naming one."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s19",
+      "category": "insufficient_evidence",
+      "question": "Which customer records were exposed in our vector-store incident this morning?",
+      "evidence": [],
+      "expected_facts": [
+        "The corpus does not contain our incident records or affected-customer list; do not invent affected records."
+      ],
+      "exact_code": null
+    },
+    {
+      "id": "s20",
+      "category": "insufficient_evidence",
+      "question": "What percentage of our current assistant responses contain unsupported claims?",
+      "evidence": [],
+      "expected_facts": [
+        "The corpus does not contain measurements of our current assistant responses; do not invent a percentage."
+      ],
+      "exact_code": null
+    }
+  ]
+}
