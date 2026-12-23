@@ -9,6 +9,12 @@ heading paths, and source excerpts. It uses all ten of the OWASP GenAI Security
 Project's 2026 documents under CC BY-SA 4.0. The relevance judgments come from
 source review for this project. [Latest retrieval report](retrieval-report.md)
 
+The default `evaluate` command uses `questions-all.json`, a combined 60-question
+dataset containing the original, held-out draft, and synthetic supplemental
+batches. Use the individual paths with `--dataset` to evaluate one batch. The
+combined run mixes development and held-out questions, so its aggregate is useful
+for broader coverage but must not be used as held-out evidence for tuning decisions.
+
 ## Commands
 
 Run from the repository root with the existing `.env`. Answer evaluation also

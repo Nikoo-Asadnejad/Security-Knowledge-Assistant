@@ -33,7 +33,7 @@ def main() -> None:
     evaluation = commands.add_parser(
         "evaluate", help="Evaluate fixed retrieval variants and answers"
     )
-    evaluation.add_argument("--dataset", type=Path, default=Path("evaluation/questions.json"))
+    evaluation.add_argument("--dataset", type=Path, default=Path("evaluation/questions-all.json"))
     evaluation.add_argument("--output", type=Path, default=Path("evaluation/results/report.json"))
     evaluation.add_argument("--answers", action="store_true", help="Also run local Ollama answers")
     evaluation.add_argument(

@@ -202,8 +202,8 @@ With the corpus indexed, run retrieval evaluation or include local generation:
 
 ```sh
 uv run security-rag evaluate --validate-only
-uv run security-rag evaluate --output evaluation/results/retrieval.json
-uv run security-rag evaluate --answers --output evaluation/results/answers.json
+uv run security-rag evaluate --output evaluation/results/retrieval-all.json
+uv run security-rag evaluate --answers --output evaluation/results/answers-all.json
 ```
 
 Reports include Recall@3, Precision@3, Hit Rate@3, MRR@3, nDCG@3, exact-code hits,

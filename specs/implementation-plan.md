@@ -794,6 +794,22 @@ If no configuration improves on hybrid-only retrieval, record that finding and
 recommend the simpler ranking policy rather than claim success. Any resulting
 production-default change requires its own implementation, tests and documentation.
 
+### Phase 7.2 — Evaluate expanded question sets
+
+**Status: planned.**
+
+Run retrieval and, where available, answer evaluation on the combined question
+dataset containing the original benchmark, held-out draft, and synthetic
+supplement. Report results by source batch and question category as well as in
+aggregate. Since the combined score includes development questions, it is a
+coverage measurement and not held-out evidence for selecting a production change.
+Resolve draft labels and report their provenance and uncertainty before drawing
+quality conclusions.
+
+**Acceptance:** Publish reproducible retrieval and answer reports for the expanded
+questions, with per-batch/category results, failure counts, and clear separation
+between development and held-out evidence.
+
 ### Fine-tuning phase sequence — Phases 8–19
 
 **Status: planned; no training has started.** These phases precede the separately
