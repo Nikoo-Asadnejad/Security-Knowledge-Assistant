@@ -223,6 +223,9 @@ review methods, and denominators.
 
 ## Roadmap
 
+- Use the selected `Qwen/Qwen3-4B` checkpoint. Generate source-grounded Q&A with
+  the assistant after assigning fact groups to separate train, validation,
+  calibration and test splits (approximately 70/10/10/10).
 - Fine-tune evidence-based answering with separate LoRA and QLoRA experiments,
   covering evidence sufficiency, grounded answers, citations, abstention, and distractors.
 - Preserve the evidence-tuned checkpoints, then continue domain-knowledge training

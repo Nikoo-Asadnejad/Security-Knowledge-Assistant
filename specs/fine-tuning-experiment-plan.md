@@ -1,7 +1,32 @@
 # Evidence-first fine-tuning, domain adaptation, and confidence evaluation
 
-Date: 2026-12-17. Status: agreed experiment direction; planning only. No training,
+Updated: 2026-12-23. Status: model selected; dataset preparation and training planned. No training,
 model download, hardware purchase, dependency installation, or serving change is implemented.
+
+## Confirmed decisions and next action
+
+- Selected model: `Qwen/Qwen3-4B`, following the user's selection on 2026-12-23.
+  This replaces the earlier `Qwen3-4B-Instruct-2507` candidate; do not silently
+  substitute that checkpoint, Qwen3.5, or another model. Pin the exact model and
+  tokenizer revisions during Phase 8.1. Use non-thinking mode for this initial
+  JSON-answer experiment; verify `enable_thinking=False`, template behavior and
+  loss masks in the selected backend before training.
+- The assistant generates the questions, source-grounded ideal answers, expected
+  facts and abstention cases from the pinned local documents. The user does not
+  need to write the dataset. Record the actual generator identity and prompts;
+  no additional generation service or different model is assumed.
+- Separate training from evaluation before generating examples. Validation,
+  calibration and final test are distinct, and none enters either training stage.
+- Initial scope: OWASP question answering, evidence use and abstention. Training
+  broad code-vulnerability detection requires a separate verified code dataset.
+- Keep both existing LoRA and QLoRA experiment tracks. Execute them incrementally
+  on a compatible backend, not simultaneously as a prerequisite to the first pilot.
+  Hardware/backend selection remains open and does not block source preparation.
+
+Next action: Phase 8.1 records the model configuration and available hardware;
+Phases 8.2–8.3 inventory sources and freeze their split assignments. Generate the
+first small training-only batch after those assignments exist. This update records
+the work to do; no Q&A dataset has been generated or validated yet.
 
 ## Goal and scope
 
@@ -72,16 +97,18 @@ option, not the training engine; use a scoring backend with logits for diagnosti
 
 - Confirm training GPU/VRAM or Mac chip/unified memory, deployment hardware, target
   languages, compute budget, and acceptable latency. These decisions remain open.
-- First model candidate: Qwen3-4B-Instruct-2507; benchmark against current Qwen2.5 3B
-  and optionally Phi-4-mini-instruct. Choose one checkpoint for the controlled study
-  using development results and hardware fit. Pin tokenizer/template and licenses.
+- Model selected: `Qwen/Qwen3-4B`. Pin its revision, tokenizer, non-thinking chat
+  template configuration and license. Evaluate this selected model; further model
+  selection is not a prerequisite. Current Qwen2.5 3B results remain historical
+  context, not a matched baseline for the new model.
 - Archive original source hashes, attribution, corpus version, generation prompt,
   software versions, retrieval settings and exact context snapshots.
 - Evaluate base model with and without RAG. Freeze retrieval configuration throughout
   generator comparisons; no simultaneous reranker or chunking experiment.
 - Resolve evidence-validation issues before datasets become evaluation gates.
-  On 2026-12-17, existing held-out draft fails source resolution at h09; combined
-  questions include that draft. Passing schema checks alone does not finalize labels.
+  On 2026-12-17, the held-out draft was recorded as failing source resolution at
+  h09; recheck it against current sources. Combined questions include that draft.
+  Passing schema checks alone does not finalize labels.
 - Existing questions are evaluation material, never training targets. The combined
   questions-all.json file must not erase the original development/held-out boundary.
   Review prior exposure and semantic overlap before calling any existing batch unseen.
@@ -97,14 +124,16 @@ Keep separate training, checkpoint-validation, calibration/threshold-selection, 
 final test data. Freeze the final test before training and inspect it only after
 recipes and thresholds are selected. Check source-span and semantic overlap.
 
-Maintain two evaluation strata:
+The primary final test uses source fact/section groups excluded from both training
+stages, including their context passages and QA-generation inputs. RAG may retrieve
+these sections at inference; disclose its additional information access. No-retrieval
+models cannot be expected to acquire excluded facts from this experiment.
 
-1. Unseen questions about facts exposed during training: measures transfer beyond
-   memorizing question wording.
-2. Questions about source sections excluded from both training stages: measures
-   use of unseen evidence. RAG may retrieve these sections at inference; explicitly
-   disclose its additional information access. No-retrieval models cannot be
-   expected to acquire excluded facts from this experiment.
+An optional secondary test may measure new questions about trained facts, but only
+with genuinely distinct, reserved question/scenario families. Label it explicitly
+as seen-fact generalization, report it separately, and never describe it as a
+source-disjoint test. Training paraphrases are not held-out questions. This optional
+stratum is not required for the initial pilot.
 
 Public OWASP facts may already exist in pretraining. Baseline comparisons cannot
 prove a fact was newly learned; avoid contamination-free knowledge claims.
@@ -119,6 +148,131 @@ Start with a few hundred reviewed stage-one examples if source diversity support
 it. Size is a pilot target, not a quality guarantee. Keep a balanced diagnostic set
 and report results at a representative answerability mix as well. Synthetic targets
 require source review; separate automated review from human adjudication.
+
+## Dataset construction — assistant-owned work in small batches
+
+### A. Inventory, group and split before generation (Phase 8)
+
+1. Inventory the ten local Markdown documents; record canonical source URLs,
+   attribution, source versions, SHA-256 hashes, headings and exact source spans.
+   Validate local provenance and cited statements before using them as gold facts.
+2. Build a fact inventory. Each fact has a stable ID, supporting spans and a topic.
+   Group semantically equivalent facts, linked scenarios and overlapping sections
+   together, including duplicates across files. The split unit is this group,
+   not an individual question or retrieval chunk.
+3. Inventory all existing `evaluation/` question batches and their source groups.
+   Keep their questions, answers and paraphrases out of training. Previously used
+   batches remain development/regression material; an existing held-out draft is
+   eligible for final testing only after exposure and source-label review. Reserve
+   overlapping fact groups from new training too. The prior h09 issue must be
+   rechecked against current sources rather than assumed still present or fixed.
+4. Assign the remaining eligible groups using a recorded deterministic seed:
+
+   | Split | Target share of eligible groups | Allowed use |
+   |---|---:|---|
+   | Train | 70% | Gradient updates in both evidence and domain stages |
+   | Validation | 10% | Recipe and checkpoint selection |
+   | Calibration | 10% | Confidence fitting and threshold selection after checkpoint selection |
+   | Test | 10% | Final comparison after recipes and thresholds are locked |
+
+   These shares are approximate group allocations, not row quotas. Balance topic
+   and answerability coverage where feasible. Legacy evaluation reservations are
+   reported separately. If grouping/reservations leave too little independent data,
+   report the shortfall and reduce the pilot or add verified sources; never relax
+   separation merely to fill a quota.
+5. Freeze `sources.json` and `splits.json` with hashes, group membership, seed,
+   exclusions and split-policy version. A fact group has exactly one primary split.
+   Every derived question, answer, paraphrase, evidence perturbation and stage-two
+   domain example inherits that split. New related facts join the existing group.
+
+For source-disjoint dataset generation, supporting passages, distractors, conflicts
+and generation prompts must use only that split's source groups. Multi-source
+examples require all involved groups to belong to the same split; otherwise omit
+the combination or revise the group assignment before freezing. Training generation
+must not receive test questions, gold answers or reserved source passages as examples.
+Production retrieval snapshots may contain mixed-split passages at evaluation time;
+keep those separate from the controlled split-owned context set and disclose them.
+
+### B. Generate and review Q&A batches (Phases 9–13)
+
+- The assistant first drafts 20–30 train examples across eligible training topics.
+  Each includes a question, exact supporting spans, required facts, ideal JSON
+  answer, evidence-sufficiency label and explanation of that label in metadata.
+- Use definitions, comparisons, applied scenarios and multi-passage questions.
+  Add partial/irrelevant evidence, false premises, bounded instruction-robustness
+  cases and qualified answers. Record which cases should answer versus abstain;
+  do not infer answerability merely from whether a topic appeared during training.
+- Review each target against the pinned source; reject unsupported additions,
+  ambiguity, incorrect citations, trivial label clues and near-duplicate questions.
+  Validate source spans and schema programmatically. Self-review is recorded as
+  assistant review, never independent expert or human adjudication. Mark uncertain
+  targets `needs_review` and exclude them; record later human review separately.
+- Expand approved training data in batches of roughly 25–50. Aim initially for
+  200–500 approved evidence-training examples only if source diversity permits.
+  This count is a planning target, not an executed result or statistical guarantee.
+- Generate validation, calibration and final-test Q&A from their own reserved groups
+  in separate generation inputs. Apply the same predeclared rubric and a comparable
+  task mix. Finish and freeze their labels before any adapter training. Do not copy
+  or edit training questions into these splits. Generation by the same assistant is
+  synthetic evaluation with possible shared biases; report that limitation.
+- Prepare no-context domain Q&A from train-owned facts, preserving split ownership
+  and provenance. Remove source-label citations from those targets, retain offline
+  gold evidence, and explicitly permit learned knowledge in their system prompt.
+  Keep the domain and evidence exports separate. Never strip context blindly when
+  a question refers to "this passage" or depends on a fabricated/conflicting context.
+
+### C. Master records, exports and checks (Phase 14)
+
+Planned repository layout (not created by this planning update):
+
+| Path | Contents |
+|---|---|
+| `training/datasets/v1/sources.json` | Source identities, hashes, attribution and spans |
+| `training/datasets/v1/facts.jsonl` | Facts, support and linked group IDs |
+| `training/datasets/v1/splits.json` | Frozen group ownership, seed and exclusions |
+| `training/datasets/v1/master/{split}.jsonl` | Reviewed examples with provenance; one file per split |
+| `training/datasets/v1/evidence/{split}.jsonl` | Conversation exports for evidence answering |
+| `training/datasets/v1/domain/{split}.jsonl` | Conversation exports for no-context domain QA |
+| `training/datasets/v1/review.json` | Label review, duplicate/overlap audit, counts and limitations |
+| `training/configs/` | Pinned model, backend, training and evaluation configurations |
+
+Here `{split}` is `train`, `validation`, `calibration` or `test`; it is not a combined
+dataset file. Each master row contains `id`, `split`, `task`, `fact_group_ids`,
+`question_family_id`, `question`, `contexts` (labels, text and exact source spans),
+`target` (`answer`, `insufficient_evidence`), `expected_facts`, `should_abstain`,
+`evidence_condition`, `label_reason`, generator identity/prompt version, reviewer
+identity, review status and source hashes. Domain rows may have no input contexts
+but must preserve their gold support in separate metadata.
+
+Training exports contain `messages` with `system`, `user` and `assistant` turns;
+the assistant content is serialized `GeneratedAnswer` JSON. Metadata and gold labels
+are not appended to the user prompt. Use the existing production evidence policy
+for evidence rows and a distinct learned-knowledge policy for domain rows. Persist
+actual token counts with the selected tokenizer in the readiness report.
+
+Required readiness checks:
+
+- No shared primary fact group, question-family ID, row ID or duplicate question
+  across train, validation, calibration and test. Check semantic near-duplicates
+  and source-span overlap, not just string identity. Audit against legacy evaluation.
+- No reserved evaluation source spans inside either training export or its
+  generation prompts, including distractors and stage-two targets.
+- Every exported row is reviewed, schema-valid and source-supported; abstentions
+  have a reviewed reason, and all citation labels resolve to supplied support.
+- The training loader allowlists only `evidence/train.jsonl` or `domain/train.jsonl`
+  and uses explicit paths, never a directory glob or combined dataset. Validation
+  is evaluation-only; calibration and test files stay out of training-job inputs.
+- Verify chat templates, assistant/completion-only loss masks, EOS handling and
+  complete prompt-plus-answer lengths. No silent evidence/target truncation.
+- Hash each split/export, record counts by topic/task/answerability, and freeze
+  the version before the smoke run. Changes after test inspection require a new
+  experiment version and fresh final-test cases for new generalization claims.
+
+Final-test access policy: dataset construction and source-label review may inspect
+the test before freezing. After freezing, do not inspect model test outputs or
+scores to tune prompts, recipes, examples, checkpoints or thresholds. Use validation
+for iteration. Produce the final paired test report once all decisions are locked;
+archive results and distinguish any later exploratory reuse from held-out evidence.
 
 ## Stage 1 — evidence-based answering
 
@@ -259,83 +413,165 @@ for strong calibration or production reliability claims.
 
 ## Delivery phases and completion
 
-The roadmap assigns each objective a named phase. All are currently planned.
-Phases 9–14 prepare distinct behaviors and acceptance checks for a combined SFT
-objective, not separate sequential fine-tunes. Confidence is measured before and
-throughout training, then calibrated on separate data; this plan does not yet train
-an explicit confidence head or add confidence targets to SFT.
+Phase numbering remains aligned with the implementation roadmap. Each checkbox is
+one small deliverable; all execution tasks below are pending. The model selection
+is complete, but revision pinning, dataset generation and training are not.
+Phases 9–14 prepare one combined evidence SFT dataset, not six successive fine-tunes.
 
-### Phase 8 — Model, data splits, and baseline
+### Phase 8 — Pin Qwen3-4B and separate source groups
 
-Select hardware, one instruction-model revision and the training backend. Resolve draft evidence errors, freeze source/fact-group splits and retrieval snapshots, and evaluate the base model with and without RAG.
+- [ ] **8.1 Model configuration:** record `Qwen/Qwen3-4B`, exact model/tokenizer
+  revisions, non-thinking mode, license and available hardware/backend. Source
+  preparation may proceed while hardware is unresolved; GPU work waits for it.
+- [ ] **8.2 Source inventory:** hash documents, verify provenance, extract supported
+  facts and exact spans, group overlapping facts, and audit existing evaluation exposure.
+- [ ] **8.3 Split manifest:** reserve legacy evaluation groups; assign eligible
+  groups approximately 70/10/10/10 to train/validation/calibration/test and freeze
+  assignments before generating Q&A. Publish topic/group counts and shortfalls.
+- [ ] **8.4 Baseline specification:** freeze retrieval, prompts, decoding, output
+  budgets and scoring rubric. Actual new-model baseline measurements occur in
+  Phase 15 after reviewed evaluation datasets exist and before adapter training.
 
-Completion: Pinned run manifest, reviewed train/validation/calibration/test boundaries, and baseline answer/error/cost measurements.
+Completion: Selected checkpoint/configuration, source/fact inventory and frozen
+split manifest; no question generation before source-group assignment.
 
-### Phase 9 — Evidence sufficiency checking
+### Phase 9 — Generate the first evidence-answering Q&A batch
 
-Prepare and review examples distinguishing sufficient, partial, irrelevant and conflicting evidence. Check whether every required fact can be supported. Define qualified-answer versus refusal behavior for conflicts. This is a training objective and diagnostic set; it does not require adding a separate classifier to production.
+- [ ] **9.1 Assistant generation:** draft 20–30 train-only Q&A records from assigned
+  sources, with spans, expected facts, sufficiency labels and ideal JSON answers.
+- [ ] **9.2 Source review:** verify every target claim and label; mark assistant
+  review honestly, reject uncertain cases and record the rubric/prompt version.
+- [ ] **9.3 Dataset sample check:** inspect task diversity and ambiguity, revise the
+  train sample before scaling, and preserve the frozen evaluation boundaries.
 
-Completion: Frozen evidence-sufficiency labels and diagnostic cases, including false-positive sufficiency and missed sufficient evidence.
+Completion: First reviewed training batch and a repeatable generation/review recipe.
 
-### Phase 10 — Grounded response correctness and completeness
+### Phase 10 — Expand grounded questions and prepare domain pairs
 
-Prepare ideal responses that answer the actual question, cover required facts, preserve security distinctions, and avoid unsupported additions. Include multi-passage synthesis. Define a review rubric for correctness, completeness and relevance.
+- [ ] **10.1 Training batches:** generate and review roughly 25–50 examples at a
+  time; aim for 200–500 evidence-training rows if source diversity supports them.
+- [ ] **10.2 Task coverage:** add definitions, comparisons, applied scenarios and
+  multi-passage synthesis; track fact coverage rather than paraphrase counts alone.
+- [ ] **10.3 Domain pairs:** prepare source-reviewed no-context Q&A using train
+  groups, with a learned-knowledge prompt and offline gold support, without citations
+  to absent passages. Audit duplicates and question wording for context dependence.
 
-Completion: Reviewed positive targets and per-answer fact-coverage rubric; verbosity alone earns no credit.
+Completion: Reviewed positive targets for both stages with split ownership intact.
 
-### Phase 11 — Citation accuracy and claim support
+### Phase 11 — Validate citation accuracy and claim support
 
-Align substantive claims to supplied source labels. Vary passage order and labels. Test both valid label/provenance and whether the cited text actually supports the claim; these are different checks.
+- [ ] **11.1 Claim alignment:** check each claim against exact cited source spans.
+- [ ] **11.2 Label variation:** vary passage order and labels within the row's split;
+  verify label validity and semantic support as separate checks.
+- [ ] **11.3 Citation audit:** remove invented sources, unsupported additions and
+  passage-label citations from no-context targets.
 
-Completion: Citation-label validity, supported-claim rate and citation coverage can be scored independently. No citations are invented for no-context domain answers.
+Completion: Citation support/coverage rubric and reviewed source-grounded answers.
 
-### Phase 12 — Abstention and answerability
+### Phase 12 — Add abstention and partial-evidence cases
 
-Add unsupported, partially answerable, out-of-scope and false-premise examples alongside answerable ones. Define evidence-policy abstention separately from learned-knowledge error avoidance. Preserve valid answers rather than rewarding blanket refusal.
+- [ ] **12.1 Negative cases:** generate missing-fact, irrelevant-evidence,
+  out-of-scope and false-premise examples from split-owned sources.
+- [ ] **12.2 Behavior labels:** define qualified-answer versus abstention targets;
+  pair insufficient-evidence cases with sufficient cases in the same split.
+- [ ] **12.3 Balance check:** count should-answer/should-abstain cases and check that
+  targets do not reward blanket refusal or reveal labels through wording artifacts.
 
-Completion: Correct/unnecessary abstention, unsupported answer rates, coverage and answer accuracy have frozen definitions and denominators; failures never count as refusals.
+Completion: Reviewed answerability labels, correct/unnecessary abstention metrics
+and explicit separation between insufficient evidence and learned-knowledge errors.
 
-### Phase 13 — Distractors, conflicts, and instruction robustness
+### Phase 13 — Add robustness cases and freeze evaluation Q&A
 
-Add controlled irrelevant passages, reordered evidence, contradictory passages and prompt-injection attempts inside references. Teach the model to treat references as data and follow the system evidence policy. Keep related perturbations in one data split.
+- [ ] **13.1 Perturbations:** add reordered passages, distractors, conflicts and
+  bounded instruction-robustness cases. All variants retain their original split.
+- [ ] **13.2 Evaluation generation:** the assistant generates separate validation,
+  calibration and test Q&A from their assigned groups, using the fixed rubric and
+  separate inputs; no training questions or answers are copied into evaluation.
+- [ ] **13.3 Label freeze:** source-review evaluation targets, recheck draft evidence
+  issues and semantic overlap, then freeze test labels before training. Report
+  same-generator evaluation limitations; later iteration uses validation only.
 
-Completion: Reviewed stress-test targets and per-condition correctness/support/abstention results; this is a bounded diagnostic suite, not a security guarantee.
+Completion: Reviewed robustness cases and independently stored frozen evaluation
+splits, with all variants and cross-source combinations audited for group ownership.
 
-### Phase 14 — Response contract and training-data readiness
+### Phase 14 — Export datasets and verify training readiness
 
-Serialize the preceding objectives into the existing answer/insufficient_evidence JSON contract. Validate schema, chat templates, assistant-only loss masks, source attribution and token budgets. Do not silently truncate required evidence or target answers.
+- [ ] **14.1 Serialization:** write master records and separate evidence/domain
+  conversation JSONL exports for each split using the existing response contract.
+- [ ] **14.2 Leakage audit:** verify group/family/span separation and exact/semantic
+  duplicate checks across splits, both stages and legacy evaluation batches.
+- [ ] **14.3 Tokenization:** inspect chat templates, assistant loss masks, EOS and
+  full token budgets with Qwen3's pinned tokenizer; reject silent truncation.
+- [ ] **14.4 Freeze release:** record dataset hashes, topic/task counts and review
+  status. Verify train-only loader paths; exclude calibration/test from job inputs.
 
-Completion: A reviewed combined SFT dataset and tokenized smoke batch with correct masks, sufficient sequence budgets and no split leakage.
+Completion: Versioned, reviewed datasets and a correctly masked tokenized smoke
+batch; no adapter training until the checks pass.
 
-### Phase 15 — Confidence measurement and calibration baseline
+### Phase 15 — Measure baseline and confidence before training
 
-Implement the separate fixed confidence probe and source-based scoring protocol described in the experiment plan. Establish raw confidence, correctness/support judgments, Brier score, reliability diagrams and risk–coverage measurements before training. Reserve calibration data for later fitting.
+- [ ] **15.1 Runtime:** create the isolated, locked training environment for the
+  selected hardware; pin dependencies and load the chosen model/template.
+- [ ] **15.2 Baselines:** evaluate untuned Qwen3-4B with and without frozen RAG on
+  validation; record correctness, support, abstention, latency and memory.
+- [ ] **15.3 Confidence:** implement the separate diagnostic probe, correctness
+  judgments and reliability/risk–coverage reports. Do not fit on calibration yet.
+- [ ] **15.4 Monitoring:** fix checkpoint intervals, validation selection criteria
+  and error/abstention reporting before starting adapter training.
 
-Completion: Repeatable baseline diagnostics and checkpoint-evaluation schedule. No arbitrary confidence targets, production confidence field or assumption that higher confidence is better.
+Completion: Repeatable base-model measurements and checkpoint diagnostics. Final
+test remains sealed; no confidence field or invented confidence targets are added.
 
-### Phase 16 — Evidence-based LoRA and QLoRA training
+### Phase 16 — Train evidence adapters incrementally
 
-Run a smoke test, then matched independent LoRA and QLoRA tracks using the combined evidence dataset. Evaluate all preceding behaviors and confidence at scheduled checkpoints. Select on validation results and preserve E-L/E-Q immutably.
+- [ ] **16.1 Smoke run:** run a short train-only job on a supported adapter recipe;
+  verify adapter gradients, finite loss, memory fit and source-grounded outputs.
+- [ ] **16.2 First pilot:** train the first compatible track with checkpoint-level
+  validation; record exact parameters, tokens, seed, resource costs and failures.
+- [ ] **16.3 Matched track:** run the other LoRA/QLoRA configuration when compatible
+  hardware is available; preserve the matched recipe and disclose differences.
+- [ ] **16.4 Selection:** choose evidence checkpoints on validation supported-answer
+  performance and abstention safeguards. Preserve E-L/E-Q and verify adapter restore.
 
-Completion: Restorable evidence-only adapters, lineage/config/data hashes, checkpoint curves, resource costs and comparison with base + RAG, including regressions.
+Completion: Restorable evidence adapters, lineage/data/config hashes and validation
+curves, including regressions. An unavailable comparison track is marked pending,
+not silently removed or reported as completed.
 
-### Phase 17 — Branch checkpoints and train domain knowledge
+### Phase 17 — Continue domain training on checkpoint copies
 
-Copy each selected evidence adapter and continue domain question–answer SFT without retrieved context, preserving originals. Reset stage-two optimizer/scheduler state. Monitor retained evidence skills, abstention and confidence throughout. Evidence replay is a separately labeled remedy if validation shows forgetting.
+- [ ] **17.1 Branch artifacts:** preserve evidence adapters and copy each selected
+  adapter with the same base revision; reset stage-two optimizer/scheduler state.
+- [ ] **17.2 Domain SFT:** train only on domain/train examples and evaluate domain
+  and evidence validation throughout for correctness, abstention and forgetting.
+- [ ] **17.3 Retention decision:** if forgetting appears, test an explicitly labeled
+  replay variant on validation; record proportions and extra training tokens.
 
-Completion: ED-L/ED-Q artifacts with parent lineage and evidence-versus-domain checkpoint comparisons. Raw-text continued pretraining remains outside this initial recipe.
+Completion: ED-L/ED-Q artifacts with verified parent lineage and validation results.
+Raw-text continued pretraining and explicit confidence training remain separate work.
 
-### Phase 18 — Final system comparison and calibrated abstention
+### Phase 18 — Calibrate, lock decisions and run final tests
 
-Compare base, base + RAG, evidence-only tuned + RAG, evidence-and-domain tuned without retrieval, and the same domain model + RAG. Fit any confidence calibration and thresholds on calibration data after checkpoint selection; freeze decisions before final testing.
+- [ ] **18.1 Select:** freeze checkpoints, prompts, decoding and comparison systems
+  using validation results. Retain the untuned, RAG and both tuned-stage comparisons.
+- [ ] **18.2 Calibrate:** fit confidence calibration and abstention thresholds only
+  on calibration data; freeze parameters and the final-test evaluation protocol.
+- [ ] **18.3 Final test:** run the locked systems on the frozen test once; publish
+  per-case results, counts, grouped uncertainty, accuracy/coverage and costs.
 
-Completion: Held-out results for correctness, support, response validity, abstention, raw/calibrated confidence, matched-coverage accuracy, latency and memory, with counts and grouped uncertainty.
+Completion: Held-out system comparison and raw/calibrated reliability results with
+synthetic-data, source-access and small-sample limitations explicitly reported.
 
-### Phase 19 — Export, deployment verification, and recommendation
+### Phase 19 — Export and verify deployment behavior
 
-Export selected artifacts and verify tokenizer/template/adapter compatibility at deployed precision. Repeat acceptance diagnostics after conversion. Publish the evidence, costs, limitations and recommended configuration; do not change production defaults solely on confidence or JSON improvements.
+- [ ] **19.1 Export:** save chosen artifacts with tokenizer/template/configuration
+  and adapter lineage; keep weights outside Git.
+- [ ] **19.2 Verify:** rerun the fixed acceptance diagnostics after conversion at
+  deployment precision; report changes without tuning on final-test outcomes.
+- [ ] **19.3 Recommend:** publish reproducible artifact references, findings and
+  costs; integrate a measured choice through the existing generator boundary.
 
-Completion: Reproducible artifact references and final report. Model weights stay outside Git; training completion is distinct from deployment and verified production behavior.
+Completion: Reproducible artifacts and verified deployment behavior. Increased
+confidence or valid JSON alone does not justify changing production defaults.
 
 Required outputs: split/data manifests, training configs and lineage, immutable
 checkpoint references, reviewed answer results, calibration/reliability and
@@ -352,6 +588,8 @@ No training framework, hosted tracker, agent framework or new database is requir
 inside the application core.
 
 ## References
+
+- [Selected Qwen3-4B model and chat-template modes](https://huggingface.co/Qwen/Qwen3-4B)
 
 - [LoRA](https://arxiv.org/abs/2106.09685)
 - [QLoRA](https://arxiv.org/abs/2305.14314)
