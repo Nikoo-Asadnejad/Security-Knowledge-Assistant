@@ -1,0 +1,101 @@
+{
+  "version": "v1",
+  "publication": "OWASP Top 10 for LLM Applications 2026",
+  "source_organization": "OWASP GenAI Security Project / OWASP Foundation",
+  "publication_url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+  "version_doi": "https://doi.org/10.5281/zenodo.22109015",
+  "pdf": {
+    "file": "OWASP-GenAI-LLM-Top-10-2026-v1.0.pdf",
+    "sha256": "ef87993a4e50ae9d83b41ff7a3d3e6320a82dfa8d4ec6bf98d0ce264b2e6108e",
+    "page_count": 122,
+    "license_pages": [
+      2
+    ],
+    "bibliography_page_range": [
+      108,
+      119
+    ]
+  },
+  "license": {
+    "id": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "adaptations": "Selected PDF prose, table entries and figure labels transcribed or condensed in Markdown; article scenarios and dataset questions are synthetic.",
+  "span_convention": "One-based inclusive Markdown line numbers, pinned to source SHA-256; PDF pages are one-based printed pages. Nonconsecutive page values are separate locators.",
+  "documents": [
+    {
+      "id": "LLM00_Preface",
+      "path": "data/owasp-supplement/2026/LLM00_Preface.md",
+      "sha256": "1b30d2c7bafa4a64e988a33700b642bd4d45576697514f76e522b3cb72f0265e",
+      "pdf_page_ranges": [
+        [
+          5,
+          8
+        ]
+      ],
+      "source_url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/"
+    },
+    {
+      "id": "AppendixA_RelatedFrameworkMappings",
+      "path": "data/owasp-supplement/2026/AppendixA_RelatedFrameworkMappings.md",
+      "sha256": "6299beb3cb43683a5f4e7185cb99c0cd38bc34496f044ae40b0436c0100d3b0f",
+      "pdf_page_ranges": [
+        [
+          58,
+          105
+        ]
+      ],
+      "source_url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/"
+    },
+    {
+      "id": "AppendixB_ArchitectureAndThreatModeling",
+      "path": "data/owasp-supplement/2026/AppendixB_ArchitectureAndThreatModeling.md",
+      "sha256": "de12fd2de134fe935edb736cd9391e6c183c251aeb5828a16ced2633981418ba",
+      "pdf_page_ranges": [
+        [
+          9,
+          9
+        ],
+        [
+          106,
+          107
+        ]
+      ],
+      "source_url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/"
+    }
+  ],
+  "canonical_legacy_source_hashes": {
+    "LLM01_PromptInjection.md": "ff036047755c505e6d7837a0114f6056f8f751a3628061b6711b6eac19e1f8b0",
+    "LLM02_SensitiveInformationDisclosure.md": "009153f4880fdabd79585cf1b74e60e2dfe79668c5581853890aa2bec36ab05e",
+    "LLM03_ExcessiveAgency.md": "e961d0d9fe8382be4086aaddd65c1fad0d5d53220174493fe8c287f864c0529e",
+    "LLM04_SupplyChain.md": "b5cb83fe937ecf38b8017918ac90b378da6d9c8ec9e2b485f422c08e4d66ac9e",
+    "LLM05_DataModelPoisoning.md": "28ba5d86c102c82916066aae4bde2c10605cdb98cca51f572093ba002d2a198d",
+    "LLM06_UnboundedConsumption.md": "e121147737d4750f89466fe191b5581fe71a822d8e1cfb621ea91d0d6a1dc6d5",
+    "LLM07_Misinformation.md": "5686479c061cd2057b9905775ce70fc92b1b26e9daf296928521d56837ad4732",
+    "LLM08_HiddenContextExposure.md": "e00d214f81757f626510df57e92116bec026b6c31ef7c3fb2bb52b71318c5ffe",
+    "LLM09_VectorAndEmbeddingWeaknesses.md": "e1a3aff504a708d46c5dbf1c4bbc9ae05f3206cc6ea8e6e9d544b3f0d0ff7c23",
+    "LLM10_ImproperOutputHandling.md": "d61a5ca0eddb38cdd0f485d642ed263c259638e2f1cf82eb1563c064491d67f0"
+  },
+  "audit_inputs": {
+    "evaluation/api-key-rotation.json": {
+      "sha256": "5e07c4f88a113fa809c4f562f3b1fab9c7c9f1d7ec4304029a011d374ff7623e",
+      "rows": 2
+    },
+    "evaluation/questions-all.json": {
+      "sha256": "431c37cf07a654f7940c7ebb63646ffc140663d2b1a457737ab82846ba648bcc",
+      "rows": 60
+    },
+    "evaluation/questions-held-out.json": {
+      "sha256": "fd6d0473e6af6134acb0681243b3bef4b8fe3f8d00c3cfd17332e383b3a40f98",
+      "rows": 20
+    },
+    "evaluation/questions-synthetic-supplement.json": {
+      "sha256": "e252e65142761841f4e498b787405481d03d93ae230e6c8bdc6488d3591bc246",
+      "rows": 20
+    },
+    "evaluation/questions.json": {
+      "sha256": "f9f5a4243ff44156463d257e9c73dffb44080f38359e30e2a8b3c77f908d6938",
+      "rows": 20
+    }
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "version": "v1",
+  "status": "assistant_reviewed_training_only_pilot",
+  "reviewer": "OpenAI Codex (GPT-6)",
+  "independent_human_review": false,
+  "counts": {
+    "exports": {
+      "evidence": 29,
+      "domain": 12
+    },
+    "master": 41,
+    "fact_inventory": 40,
+    "evidence_conditions": {
+      "sufficient": 17,
+      "multi_passage": 6,
+      "bounded_instruction": 1,
+      "partial": 3,
+      "irrelevant": 1,
+      "false_premise": 1
+    },
+    "groups_by_split": {
+      "train": 12,
+      "validation": 2,
+      "calibration": 1,
+      "test": 2
+    },
+    "rows_by_fact_group": {
+      "architecture-boundaries": 5,
+      "crosswalk-legend": 3,
+      "crosswalk-llm01": 3,
+      "crosswalk-llm02": 0,
+      "crosswalk-llm03": 3,
+      "crosswalk-llm04": 4,
+      "crosswalk-llm05": 3,
+      "crosswalk-llm06": 0,
+      "crosswalk-llm07": 3,
+      "crosswalk-llm08": 3,
+      "crosswalk-llm09": 3,
+      "crosswalk-llm10": 3,
+      "edition-changes": 0,
+      "edition-scope": 0,
+      "framework-versions": 5,
+      "ranking-method": 0,
+      "threat-flow": 5
+    }
+  },
+  "checks": [
+    "Parsed 100% of JSONL records and validated every target using the production GeneratedAnswer schema.",
+    "Reconstructed all messages exactly from the master data and the recorded prompt templates.",
+    "Verified Markdown source bytes, exact line spans, heading paths, PDF page locators, and split ownership.",
+    "Checked citations resolve to included labels and all abstentions carry reasons.",
+    "Found no exact repeated questions, legacy questions, or legacy evidence quotes in the training source spans.",
+    "Reviewed candidate training facts against the legacy question, expected-fact and evidence inventory. Crosswalk rows teach a specific risk-to-framework relationship, and the ten original risk chapters are reserved in full.",
+    "Verified supplement title format and Markdown scanning in memory. Application ingestion and retrieval were not run."
+  ],
+  "duplicate_audit": {
+    "legacy_unique_questions_and_queries": 62,
+    "closest_legacy_question_matches": [
+      {
+        "character_similarity": 0.537,
+        "train_row": "owasp26-evidence-028",
+        "legacy_row": "evaluation/questions-all.json:b2-h16"
+      },
+      {
+        "character_similarity": 0.484,
+        "train_row": "owasp26-evidence-027",
+        "legacy_row": "evaluation/questions-all.json:b3-s17"
+      },
+      {
+        "character_similarity": 0.466,
+        "train_row": "owasp26-evidence-005",
+        "legacy_row": "evaluation/questions-all.json:b2-h19"
+      }
+    ],
+    "review_note": "Lexical matching is a screening check. The assistant also compared the task intent and selected facts. Evidence and domain exports intentionally reuse train-owned fact families across stages.",
+    "existing_corpus_comparison": {
+      "LLM01_PromptInjection.md": {
+        "pdf_pages": [
+          10,
+          17
+        ],
+        "token_sequence_similarity": 0.9929
+      },
+      "LLM02_SensitiveInformationDisclosure.md": {
+        "pdf_pages": [
+          18,
+          22
+        ],
+        "token_sequence_similarity": 0.98
+      },
+      "LLM03_ExcessiveAgency.md": {
+        "pdf_pages": [
+          23,
+          26
+        ],
+        "token_sequence_similarity": 0.995
+      },
+      "LLM04_SupplyChain.md": {
+        "pdf_pages": [
+          27,
+          32
+        ],
+        "token_sequence_similarity": 0.9889
+      },
+      "LLM05_DataModelPoisoning.md": {
+        "pdf_pages": [
+          33,
+          37
+        ],
+        "token_sequence_similarity": 0.988
+      },
+      "LLM06_UnboundedConsumption.md": {
+        "pdf_pages": [
+          38,
+          42
+        ],
+        "token_sequence_similarity": 0.9968
+      },
+      "LLM07_Misinformation.md": {
+        "pdf_pages": [
+          43,
+          45
+        ],
+        "token_sequence_similarity": 0.9814
+      },
+      "LLM08_HiddenContextExposure.md": {
+        "pdf_pages": [
+          46,
+          49
+        ],
+        "token_sequence_similarity": 0.9988
+      },
+      "LLM09_VectorAndEmbeddingWeaknesses.md": {
+        "pdf_pages": [
+          50,
+          54
+        ],
+        "token_sequence_similarity": 0.9935
+      },
+      "LLM10_ImproperOutputHandling.md": {
+        "pdf_pages": [
+          55,
+          57
+        ],
+        "token_sequence_similarity": 0.9854
+      }
+    }
+  },
+  "legacy_static_source_validation": {
+    "questions.json": "20 questions passed source validation",
+    "questions-held-out.json": "Evidence cannot be resolved: h09",
+    "questions-synthetic-supplement.json": "20 questions passed source validation"
+  },
+  "readiness": {
+    "selected_model": "Qwen/Qwen3-4B",
+    "model_card": "https://huggingface.co/Qwen/Qwen3-4B",
+    "tokenizer_revision": null,
+    "actual_token_counts": null,
+    "tokenizer_status": "Selected tokenizer unavailable locally. Hugging Face could not be resolved from the shell.",
+    "pending": [
+      "Pin the model and tokenizer revision, then measure token lengths with the selected chat template.",
+      "Verify enable_thinking=False, EOS and loss masks in the selected backend.",
+      "Create and review validation, calibration and final test examples from their own frozen groups before training.",
+      "Resolve legacy held-out source evidence h09 before relying on that evaluation batch."
+    ]
+  },
+  "file_sha256": {
+    "domain/train.jsonl": "56d890f1fe08f2352234ae3b58a80c3ada0519396de29e25c3b14335cd577a33",
+    "evidence/train.jsonl": "f23db8f4b56f279a732011914a730521f9585b6cb464d6228596244a5face26c",
+    "facts.jsonl": "2fff0540f0b3ef1e4c75bbf6724abfe08ff7bc984c60f7512b65195954e4ffe8",
+    "generation.json": "2c37a90132ae018051b8f415da62d3d38e1d3f7e89ea363177ff4bd21408b3f1",
+    "master/train.jsonl": "be807c8baf61d340ec3f295a1003ec73f56ca8e8ea03e51c050f8162eb90e383",
+    "sources.json": "30de711e89518688e846cceee354397a0a97123518d925b6dc775deb6448f7ee",
+    "splits.json": "6f30edfceac77ffe09df7fac8c7c7957abefdbef918984ce52a0c2ce4ec8a2d1"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "version": "v1",
+  "policy": "source-fact-groups-v1",
+  "seed": 20261224,
+  "allocation": "Sort group IDs, shuffle with Python random.Random(seed), assign 12/2/1/2 groups in order.",
+  "group_counts": {
+    "train": 12,
+    "validation": 2,
+    "calibration": 1,
+    "test": 2
+  },
+  "groups": {
+    "architecture-boundaries": {
+      "split": "train",
+      "fact_ids": [
+        "architecture-boundaries-01",
+        "architecture-boundaries-02",
+        "architecture-boundaries-03"
+      ]
+    },
+    "crosswalk-legend": {
+      "split": "train",
+      "fact_ids": [
+        "crosswalk-legend-01"
+      ]
+    },
+    "crosswalk-llm01": {
+      "split": "train",
+      "fact_ids": [
+        "crosswalk-llm01-01",
+        "crosswalk-llm01-02"
+      ]
+    },
+    "crosswalk-llm02": {
+      "split": "test",
+      "fact_ids": [
+        "crosswalk-llm02-01",
+        "crosswalk-llm02-02"
+      ]
+    },
+    "crosswalk-llm03": {
+      "split": "train",
+      "fact_ids": [
+        "crosswalk-llm03-01",
+        "crosswalk-llm03-02"
+      ]
+    },
+    "crosswalk-llm04": {
+      "split": "train",
+      "fact_ids": [
+        "crosswalk-llm04-01",
+        "crosswalk-llm04-02"
+      ]
+    },
+    "crosswalk-llm05": {
+      "split": "train",
+      "fact_ids": [
+        "crosswalk-llm05-01",
+        "crosswalk-llm05-02"
+      ]
+    },
+    "crosswalk-llm06": {
+      "split": "validation",
+      "fact_ids": [
+        "crosswalk-llm06-01",
+        "crosswalk-llm06-02"
+      ]
+    },
+    "crosswalk-llm07": {
+      "split": "train",
+      "fact_ids": [
+        "crosswalk-llm07-01",
+        "crosswalk-llm07-02"
+      ]
+    },
+    "crosswalk-llm08": {
+      "split": "train",
+      "fact_ids": [
+        "crosswalk-llm08-01",
+        "crosswalk-llm08-02"
+      ]
+    },
+    "crosswalk-llm09": {
+      "split": "train",
+      "fact_ids": [
+        "crosswalk-llm09-01",
+        "crosswalk-llm09-02"
+      ]
+    },
+    "crosswalk-llm10": {
+      "split": "train",
+      "fact_ids": [
+        "crosswalk-llm10-01",
+        "crosswalk-llm10-02"
+      ]
+    },
+    "edition-changes": {
+      "split": "test",
+      "fact_ids": [
+        "edition-changes-01"
+      ]
+    },
+    "edition-scope": {
+      "split": "calibration",
+      "fact_ids": [
+        "edition-scope-01"
+      ]
+    },
+    "framework-versions": {
+      "split": "train",
+      "fact_ids": [
+        "framework-versions-01",
+        "framework-versions-02",
+        "framework-versions-03",
+        "framework-versions-04",
+        "framework-versions-05",
+        "framework-versions-06",
+        "framework-versions-07",
+        "framework-versions-08",
+        "framework-versions-09"
+      ]
+    },
+    "ranking-method": {
+      "split": "validation",
+      "fact_ids": [
+        "ranking-method-01",
+        "ranking-method-02"
+      ]
+    },
+    "threat-flow": {
+      "split": "train",
+      "fact_ids": [
+        "threat-flow-01",
+        "threat-flow-02",
+        "threat-flow-03"
+      ]
+    }
+  },
+  "exclusions": [
+    "All existing evaluation questions, targets, evidence, and paraphrases.",
+    "All ten original risk chapters, their existing evaluation fact families, and the equivalent PDF passages (pp. 10–57).",
+    "The complete Appendix A coverage matrix stays out of exports because it summarizes entries across split owners."
+  ],
+  "reservation": "Validation, calibration and final-test groups have frozen ownership; only train examples are authored and exported in this pilot."
+}

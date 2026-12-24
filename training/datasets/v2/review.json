@@ -1,0 +1,1913 @@
+{
+  "version": "v2",
+  "status": "assistant_reviewed_training_only",
+  "independent_human_review": false,
+  "counts": {
+    "numbered_examples": 72,
+    "numbered_scenarios": 64,
+    "numbered_items_covered": 136,
+    "evidence_train": 165,
+    "domain_train": 148,
+    "retained_v1_rows": 41,
+    "new_rows": 272,
+    "total_master_rows": 313,
+    "by_chapter": {
+      "LLM01": {
+        "examples": 8,
+        "scenarios": 9
+      },
+      "LLM02": {
+        "examples": 7,
+        "scenarios": 10
+      },
+      "LLM03": {
+        "examples": 6,
+        "scenarios": 1
+      },
+      "LLM04": {
+        "examples": 7,
+        "scenarios": 8
+      },
+      "LLM05": {
+        "examples": 9,
+        "scenarios": 9
+      },
+      "LLM06": {
+        "examples": 9,
+        "scenarios": 8
+      },
+      "LLM07": {
+        "examples": 7,
+        "scenarios": 7
+      },
+      "LLM08": {
+        "examples": 5,
+        "scenarios": 3
+      },
+      "LLM09": {
+        "examples": 7,
+        "scenarios": 3
+      },
+      "LLM10": {
+        "examples": 7,
+        "scenarios": 6
+      }
+    }
+  },
+  "coverage_boundary": "Every numbered Common Examples of Risk and Example Attack Scenarios entry in the ten body chapters. Figures, crosswalks and incidental phrases outside those numbered sections are not extra case rows.",
+  "checks": [
+    "Matched the ten canonical Markdown chapters to the pinned PDF and verified every numbered case has exact source lines and PDF page locators.",
+    "Confirmed exactly one paired evidence and domain row per case and no repeated normalized question inside either stage.",
+    "Validated every target with the production GeneratedAnswer schema and verified all citations resolve within the example.",
+    "Confirmed all conversation rows belong to train groups and verified there are no exact normalized legacy question matches.",
+    "Reviewed the source and paraphrased the case and controls from a defensive perspective."
+  ],
+  "legacy_evaluations": {
+    "status": "regression_only_for_v2",
+    "reason": "Full numbered chapter coverage overlaps existing question families and mitigation spans. The overlap is real even when no question text is copied.",
+    "exact_normalized_question_matches": 0,
+    "direct_source_span_overlap_case_count": 100,
+    "direct_source_span_overlap": [
+      {
+        "case_id": "llm01-scenario-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          }
+        ]
+      },
+      {
+        "case_id": "llm01-scenario-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s01"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s01"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-example-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-example-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-example-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-example-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-example-07",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s14"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s14"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-scenario-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s14"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s14"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-scenario-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s14"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s14"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-scenario-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-scenario-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s02"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-scenario-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-scenario-08",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-scenario-09",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm02-scenario-10",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm03-example-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q03"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s03"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s03"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q03"
+          }
+        ]
+      },
+      {
+        "case_id": "llm03-example-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q03"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q03"
+          }
+        ]
+      },
+      {
+        "case_id": "llm03-example-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s11"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s11"
+          }
+        ]
+      },
+      {
+        "case_id": "llm03-example-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q03"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q03"
+          }
+        ]
+      },
+      {
+        "case_id": "llm03-scenario-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q03"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s03"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s03"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q03"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-example-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h03"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h10"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h03"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-example-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h03"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h03"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-example-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q08"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h12"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s04"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h12"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s04"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q08"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-example-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h03"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h12"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s04"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h03"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h12"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-example-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q12"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q12"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-scenario-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h03"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h12"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s04"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h03"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h12"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-scenario-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h12"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s04"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h12"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-scenario-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h12"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s04"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h12"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-scenario-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h12"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s04"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h12"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-scenario-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h12"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s04"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h12"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm04-scenario-07",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h03"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h03"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-example-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s05"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-example-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s05"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-example-08",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s05"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-example-09",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s05"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-scenario-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h01"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h01"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-scenario-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h06"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h06"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-scenario-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h01"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h01"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-scenario-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s05"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s15"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s05"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s15"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-scenario-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s15"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s15"
+          }
+        ]
+      },
+      {
+        "case_id": "llm05-scenario-07",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h12"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s04"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s15"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h12"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s04"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s15"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-example-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-example-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q11"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s06"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q11"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-example-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-example-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q13"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h14"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h14"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q13"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-example-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-example-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-example-08",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h14"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h14"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-scenario-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-scenario-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-scenario-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-scenario-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q11"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s06"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q11"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-scenario-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-scenario-07",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h14"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h14"
+          }
+        ]
+      },
+      {
+        "case_id": "llm06-scenario-08",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h05"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h14"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h05"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h14"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-example-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-example-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s07"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s07"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-example-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-example-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-example-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-example-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s07"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s07"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-example-07",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-scenario-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h10"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-scenario-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-scenario-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-scenario-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-scenario-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-scenario-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h15"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s07"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h15"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s07"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm07-scenario-07",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q10"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h02"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s07"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h02"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s07"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q10"
+          }
+        ]
+      },
+      {
+        "case_id": "llm08-example-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q04"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h04"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s08"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h04"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s08"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm08-example-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q04"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h04"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h04"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm08-example-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q04"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm08-example-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q04"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s08"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s08"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm08-example-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q04"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q15"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q04"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q15"
+          }
+        ]
+      },
+      {
+        "case_id": "llm08-scenario-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h04"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm08-scenario-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q04"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s08"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s08"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm08-scenario-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q04"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q04"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-example-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-example-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q05"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h08"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s09"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h08"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s09"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-example-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h01"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h13"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h01"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h13"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-example-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s13"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s13"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-example-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-example-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q14"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h01"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s13"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h01"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s13"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q14"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-example-07",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h01"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h13"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h01"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h13"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-scenario-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h01"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h13"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s13"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h01"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h13"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s13"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-scenario-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q02"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q02"
+          }
+        ]
+      },
+      {
+        "case_id": "llm09-scenario-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q05"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h08"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s09"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h08"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s09"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q05"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-example-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q16"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q16"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-example-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q16"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q16"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-example-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q16"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s10"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q16"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-example-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q16"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q16"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-example-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q16"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q16"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-example-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q16"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s12"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s12"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q16"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-example-07",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q16"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s16"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s16"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q16"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-scenario-01",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-scenario-02",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-scenario-03",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b3-s10"
+          },
+          {
+            "file": "evaluation/questions-synthetic-supplement.json",
+            "id": "s10"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-scenario-04",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-scenario-05",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h11"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h11"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          }
+        ]
+      },
+      {
+        "case_id": "llm10-scenario-06",
+        "legacy_rows": [
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b1-q06"
+          },
+          {
+            "file": "evaluation/questions-all.json",
+            "id": "b2-h16"
+          },
+          {
+            "file": "evaluation/questions-held-out.json",
+            "id": "h16"
+          },
+          {
+            "file": "evaluation/questions.json",
+            "id": "q06"
+          }
+        ]
+      }
+    ],
+    "closest_legacy_questions": [
+      {
+        "token_sequence_similarity": 0.467,
+        "train_row": "owasp26-v2-evidence-llm10-scenario-04",
+        "legacy_file": "evaluation/questions-all.json",
+        "legacy_id": "b1-q06"
+      },
+      {
+        "token_sequence_similarity": 0.444,
+        "train_row": "owasp26-v2-evidence-llm02-scenario-05",
+        "legacy_file": "evaluation/questions-all.json",
+        "legacy_id": "b3-s08"
+      },
+      {
+        "token_sequence_similarity": 0.357,
+        "train_row": "owasp26-v2-evidence-llm08-example-01",
+        "legacy_file": "evaluation/questions-all.json",
+        "legacy_id": "b3-s08"
+      },
+      {
+        "token_sequence_similarity": 0.345,
+        "train_row": "owasp26-v2-evidence-llm04-example-07",
+        "legacy_file": "evaluation/questions-all.json",
+        "legacy_id": "b1-q06"
+      },
+      {
+        "token_sequence_similarity": 0.333,
+        "train_row": "owasp26-v2-evidence-llm06-example-07",
+        "legacy_file": "evaluation/api-key-rotation.json",
+        "legacy_id": "api-key-rotation-without-downtime"
+      }
+    ],
+    "scope": "Direct evidence-span overlaps are a lower bound. Semantic overlap and the unresolved v1 held-out h09 evidence also exclude legacy evaluation from clean v2 selection, calibration or test."
+  },
+  "readiness": {
+    "selected_model": "Qwen/Qwen3-4B",
+    "actual_token_counts": null,
+    "pending": [
+      "Build source-disjoint v2 validation, calibration, and test sets before training.",
+      "Pin the Qwen model and tokenizer revision, then measure token lengths and verify template, EOS, and loss masks.",
+      "Obtain independent review of the synthetic labels before treating them as gold."
+    ]
+  },
+  "checksums": {
+    "coverage.jsonl": "45cbb81f62d164d04846daa5bc234f87356562489bb452eeff9c41a9db5e4242",
+    "domain/train.jsonl": "421ee85b0b701471827c4b6e3771b64ad0b6cefee4fc0aaeb73f2ea3fed29375",
+    "evidence/train.jsonl": "c94249056aead11ba50d3a4684b3fb23b5747e125f3fb0e176f7ac6bc3a13b75",
+    "facts.jsonl": "36b918f32c86f33dda4f30012818f290df87d28b229b7a12dfef6c7d19f04d86",
+    "generation.json": "37d2c0e7d50db8f75cbced9a6f328ac11aa36e2d62da1bb816fc146df115a4f9",
+    "master/train.jsonl": "e7b68b4cbb380924952c51c159d784702ecfc931b3e4719b967402ef98ec4f8d",
+    "sources.json": "6c99685ff013820ab540e4d8ceaedc40d5ebbd381361d49d1ddcc3e804c9e912",
+    "splits.json": "83165b262031d77cd212c90b881765e9b046f997404505ead96a3787fe7b50e2"
+  }
+}
